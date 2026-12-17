@@ -30,9 +30,9 @@ The customer bootstrap puts the A minus B difference in loss-rate changes at 4.0
 
 ## 3. Final SMART objective
 
-By 31 December 2027, Marketplace and Logistics aim to reduce the Marketplace order return rate by at least **20% relative**, from **37.5% to 30.0% or lower**. Keep quarterly company gross margin at or above **41.9%**, the rounded 2026 company baseline. Expand only on routes where profit per order after costs beats the control.
+By 31 December 2027, Marketplace and Logistics aim to cut the share of Marketplace orders taking at least 8 days from 91.4% to at most 31.2%, targeting at least ฿168,000 in additional annual net revenue while keeping quarterly company gross margin at or above 41.9%.
 
-Compare January–September 2027 with the same months in 2026 after the return window closes. Count orders with at least one unit returned divided by all Marketplace orders. The baseline was 144/384. The proposed reduction is 7.5 percentage points. The comparable 2025 rate was 46/253 (18.2%). The pilot must establish feasibility.
+Compare Jan–Sep 2027 with Jan–Sep 2026. Monitor the monthly Marketplace order return rate after the return window closes. In Jan–Sep 2026, 144 of 384 orders had a return (37.5%). Estimate annual impact by multiplying the difference in net revenue per randomized order by expected annual orders receiving faster service in qualifying areas. Report realized gains separately.
 
 Measure gross margin as gross profit divided by net revenue. In each pilot arm subtract shipping and return handling costs not already charged from gross profit and divide by all orders. Collect these costs during the pilot. The ฿168K revenue objective is tracked separately from order return frequency.
 
@@ -57,8 +57,8 @@ About 55% of the gap would need to be realized to meet the original business obj
 | Phase | When | Action | Owner | Done when |
 |---|---|---|---|---|
 | 1. Diagnose | Q1 2027 | Split Marketplace delivery time into seller handling, pickup and transit, by region and seller | Marketplace ops | The top 2–3 delay sources are named |
-| 2. Pilot | Q1–Q2 2027 | Faster carrier or seller SLA in one region or seller group, with a control group | Logistics | Estimate incremental profit versus control |
-| 3. Roll out | Q3–Q4 2027 | Seller SLA, carrier changes on slow routes, realistic delivery date at checkout, DS514 return-risk flag | Ops, Product, CRM | 8+ day share ≤ 31.2% |
+| 2. Pilot | Q1–Q2 2027 | Randomly assign only Marketplace orders within each area to faster or usual service | Logistics | Compare mature returns, net revenue and profit per order |
+| 3. Roll out | Q3–Q4 2027 | Expand only in areas with fewer returns per order and higher profit per order after costs | Marketplace and Logistics | 8+ day share ≤ 31.2% |
 | 4. Monitor | Monthly and quarterly | Track the metrics below; apply the decision rules | Analytics | Quarterly review |
 
 ```mermaid
@@ -88,5 +88,5 @@ Track the 8+ day share and return rate monthly. Review kept share, annualized ne
 ### Decision rules
 
 - B determines each verdict. P1, P4, P7 and F3 remain inconclusive.
-- Investigate if delivery improves without a clear decline in returns.
-- Expand only when incremental profit covers the extra cost. Keep a control group and monitor effects by route.
+- Keep controls in each area. Pause expansion and review costs if quarterly company gross margin falls below 41.9%.
+- Expand only where returns fall and profit per order rises versus control. Investigate other causes if faster service does not reduce returns.
