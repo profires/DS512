@@ -1,0 +1,812 @@
+[
+ [
+  "F1",
+  "pass",
+  {
+   "en": "The three yearly files have the same columns in the same order",
+   "th": "ไฟล์รายปีทั้งสามมีคอลัมน์เหมือนกันและเรียงเหมือนกัน"
+  },
+  "1"
+ ],
+ [
+  "F2",
+  "pass",
+  {
+   "en": "Total rows equal the rows in the reference copy",
+   "th": "จำนวนแถวรวมเท่ากับสำเนาอ้างอิง"
+  },
+  "1"
+ ],
+ [
+  "F3",
+  "pass",
+  {
+   "en": "The same line IDs appear as in the reference copy",
+   "th": "รหัสรายการชุดเดียวกับในสำเนาอ้างอิง"
+  },
+  "1"
+ ],
+ [
+  "F4",
+  "pass",
+  {
+   "en": "Each order date falls in its file's year",
+   "th": "วันสั่งของแต่ละแถวอยู่ในปีของไฟล์นั้น"
+  },
+  "8"
+ ],
+ [
+  "F5",
+  "pass",
+  {
+   "en": "Every row records its file and row number",
+   "th": "ทุกแถวบันทึกชื่อไฟล์และเลขแถว"
+  },
+  "0"
+ ],
+ [
+  "F6",
+  "pass",
+  {
+   "en": "No hidden encoding marks or extra spaces",
+   "th": "ไม่มีเครื่องหมาย encoding ซ่อนหรือช่องว่างเกิน"
+  },
+  "1"
+ ],
+ [
+  "F7",
+  "pass",
+  {
+   "en": "Missing values are always blank, never “NA” or “null”",
+   "th": "ค่าที่หายเป็นค่าว่างเสมอ ไม่ใช่ “NA” หรือ “null”"
+  },
+  "1"
+ ],
+ [
+  "F8",
+  "pass",
+  {
+   "en": "Every value matches the reference copy",
+   "th": "ทุกค่าตรงกับสำเนาอ้างอิง"
+  },
+  "4"
+ ],
+ [
+  "K1",
+  "pass",
+  {
+   "en": "Each line ID is used once",
+   "th": "รหัสรายการแต่ละตัวใช้ครั้งเดียว"
+  },
+  "3"
+ ],
+ [
+  "K2",
+  "fix",
+  {
+   "en": "No two rows are identical in every column",
+   "th": "ไม่มีสองแถวที่เหมือนกันทุกคอลัมน์"
+  },
+  "3"
+ ],
+ [
+  "K3",
+  "pass",
+  {
+   "en": "No line ID is shared by two different rows",
+   "th": "ไม่มีรหัสรายการที่ใช้ร่วมกันในสองแถวที่ต่างกัน"
+  },
+  "3"
+ ],
+ [
+  "K4",
+  "pass",
+  {
+   "en": "Each order has each line number once",
+   "th": "แต่ละออเดอร์มีเลขรายการแต่ละเลขครั้งเดียว"
+  },
+  "3"
+ ],
+ [
+  "K5",
+  "pass",
+  {
+   "en": "Each customer ID is used once",
+   "th": "รหัสลูกค้าแต่ละตัวใช้ครั้งเดียว"
+  },
+  "3"
+ ],
+ [
+  "K6",
+  "pass",
+  {
+   "en": "Each product ID is used once",
+   "th": "รหัสสินค้าแต่ละตัวใช้ครั้งเดียว"
+  },
+  "3"
+ ],
+ [
+  "V1",
+  "pass",
+  {
+   "en": "IDs follow their pattern, e.g. L00149",
+   "th": "รหัสตามรูปแบบที่กำหนด เช่น L00149"
+  },
+  "2"
+ ],
+ [
+  "V2",
+  "pass",
+  {
+   "en": "Numbers are plain: no commas, symbols or text",
+   "th": "ตัวเลขเป็นตัวเลขล้วน ไม่มีจุลภาค สัญลักษณ์ หรือข้อความ"
+  },
+  "2"
+ ],
+ [
+  "V3",
+  "pass",
+  {
+   "en": "Counts and delivery days are whole numbers",
+   "th": "จำนวนนับและวันจัดส่งเป็นจำนวนเต็ม"
+  },
+  "2"
+ ],
+ [
+  "V4",
+  "pass",
+  {
+   "en": "Dates are written YYYY-MM-DD",
+   "th": "วันที่เขียนแบบ YYYY-MM-DD"
+  },
+  "2"
+ ],
+ [
+  "V5",
+  "pass",
+  {
+   "en": "Order dates fall between 2024-01-01 and 2026-12-31",
+   "th": "วันสั่งอยู่ระหว่าง 2024-01-01 ถึง 2026-12-31"
+  },
+  "5"
+ ],
+ [
+  "V6",
+  "pass",
+  {
+   "en": "Return dates are no later than 2027-02-28",
+   "th": "วันคืนไม่เกิน 2027-02-28"
+  },
+  "5"
+ ],
+ [
+  "V7",
+  "pass",
+  {
+   "en": "Customers signed up before 2024",
+   "th": "ลูกค้าลงทะเบียนก่อนปี 2024"
+  },
+  "5"
+ ],
+ [
+  "V8",
+  "pass",
+  {
+   "en": "Sales channel is Store, Website or Marketplace",
+   "th": "ช่องทางขายเป็น Store, Website หรือ Marketplace"
+  },
+  "5"
+ ],
+ [
+  "V9",
+  "pass",
+  {
+   "en": "Region is North, Central, East or South",
+   "th": "ภูมิภาคเป็น North, Central, East หรือ South"
+  },
+  "5"
+ ],
+ [
+  "V10",
+  "fix",
+  {
+   "en": "Category is one of the five allowed names",
+   "th": "หมวดเป็นหนึ่งในห้าชื่อที่อนุญาต"
+  },
+  "5"
+ ],
+ [
+  "V11",
+  "pass",
+  {
+   "en": "Customer type and acquisition channel use allowed names",
+   "th": "ประเภทลูกค้าและช่องทางที่มาใช้ชื่อที่อนุญาต"
+  },
+  "5"
+ ],
+ [
+  "V12",
+  "pass",
+  {
+   "en": "Quantity is at least 1",
+   "th": "จำนวนชิ้นอย่างน้อย 1"
+  },
+  "5"
+ ],
+ [
+  "V13",
+  "pass",
+  {
+   "en": "Discount is at least 0 and below 100%",
+   "th": "ส่วนลดตั้งแต่ 0 และต่ำกว่า 100%"
+  },
+  "5"
+ ],
+ [
+  "V14",
+  "pass",
+  {
+   "en": "Discount is 0%, 5%, 10%, 15% or 20%",
+   "th": "ส่วนลดเป็น 0%, 5%, 10%, 15% หรือ 20%"
+  },
+  "5"
+ ],
+ [
+  "V15",
+  "pass",
+  {
+   "en": "Prices and costs are above zero",
+   "th": "ราคาและต้นทุนมากกว่าศูนย์"
+  },
+  "5"
+ ],
+ [
+  "V16",
+  "pass",
+  {
+   "en": "Delivery days are zero or more",
+   "th": "วันจัดส่งตั้งแต่ศูนย์ขึ้นไป"
+  },
+  "5"
+ ],
+ [
+  "V17",
+  "fix",
+  {
+   "en": "Required fields are not blank",
+   "th": "ฟิลด์ที่จำเป็นต้องไม่ว่าง"
+  },
+  "2"
+ ],
+ [
+  "V18",
+  "pass",
+  {
+   "en": "Money has at most 2 decimal places",
+   "th": "จำนวนเงินมีทศนิยมไม่เกิน 2 ตำแหน่ง"
+  },
+  "5"
+ ],
+ [
+  "G1",
+  "pass",
+  {
+   "en": "An order belongs to one customer",
+   "th": "ออเดอร์หนึ่งเป็นของลูกค้ารายเดียว"
+  },
+  "7"
+ ],
+ [
+  "G2",
+  "pass",
+  {
+   "en": "An order has one order date",
+   "th": "ออเดอร์หนึ่งมีวันสั่งเดียว"
+  },
+  "7"
+ ],
+ [
+  "G3",
+  "pass",
+  {
+   "en": "An order has one sales channel",
+   "th": "ออเดอร์หนึ่งมีช่องทางขายเดียว"
+  },
+  "7"
+ ],
+ [
+  "G4",
+  "pass",
+  {
+   "en": "An order has one delivery time",
+   "th": "ออเดอร์หนึ่งมีเวลาจัดส่งเดียว"
+  },
+  "7"
+ ],
+ [
+  "G5",
+  "pass",
+  {
+   "en": "An order has one region (blanks ignored)",
+   "th": "ออเดอร์หนึ่งมีภูมิภาคเดียว (ไม่นับค่าว่าง)"
+  },
+  "7"
+ ],
+ [
+  "G6",
+  "pass",
+  {
+   "en": "Line numbers in an order run 1, 2, 3 with no gaps",
+   "th": "เลขรายการในออเดอร์เรียง 1, 2, 3 ไม่ขาด"
+  },
+  "7"
+ ],
+ [
+  "G7",
+  "pass",
+  {
+   "en": "A product appears once per order",
+   "th": "สินค้าหนึ่งปรากฏครั้งเดียวต่อออเดอร์"
+  },
+  "7"
+ ],
+ [
+  "G8",
+  "keep",
+  {
+   "en": "An order has one return date",
+   "th": "ออเดอร์หนึ่งมีวันคืนเดียว"
+  },
+  "7"
+ ],
+ [
+  "G9",
+  "pass",
+  {
+   "en": "A customer signed up before their first order",
+   "th": "ลูกค้าลงทะเบียนก่อนสั่งครั้งแรก"
+  },
+  "7"
+ ],
+ [
+  "G10",
+  "pass",
+  {
+   "en": "A customer always orders from the same region",
+   "th": "ลูกค้าสั่งจากภูมิภาคเดียวเสมอ"
+  },
+  "7"
+ ],
+ [
+  "G11",
+  "pass",
+  {
+   "en": "An order has one discount",
+   "th": "ออเดอร์หนึ่งมีส่วนลดเดียว"
+  },
+  "7"
+ ],
+ [
+  "G12",
+  "pass",
+  {
+   "en": "An order has 1 to 3 lines",
+   "th": "ออเดอร์หนึ่งมี 1 ถึง 3 รายการ"
+  },
+  "7"
+ ],
+ [
+  "G13",
+  "pass",
+  {
+   "en": "A product always has the same category",
+   "th": "สินค้าหนึ่งมีหมวดเดียวเสมอ"
+  },
+  "7"
+ ],
+ [
+  "G14",
+  "pass",
+  {
+   "en": "A product always has the same cost",
+   "th": "สินค้าหนึ่งมีต้นทุนเดียวเสมอ"
+  },
+  "7"
+ ],
+ [
+  "G15",
+  "pass",
+  {
+   "en": "A product has one price per year and channel",
+   "th": "สินค้าหนึ่งมีราคาเดียวต่อปีและช่องทาง"
+  },
+  "7"
+ ],
+ [
+  "R1",
+  "pass",
+  {
+   "en": "Units returned are between 0 and units bought",
+   "th": "จำนวนคืนอยู่ระหว่าง 0 ถึงจำนวนที่ซื้อ"
+  },
+  "8"
+ ],
+ [
+  "R2",
+  "pass",
+  {
+   "en": "A return date exists exactly when something was returned",
+   "th": "มีวันคืนก็ต่อเมื่อมีการคืนจริง"
+  },
+  "8"
+ ],
+ [
+  "R3",
+  "pass",
+  {
+   "en": "Returned on or after the order date",
+   "th": "คืนในหรือหลังวันสั่ง"
+  },
+  "8"
+ ],
+ [
+  "R4",
+  "pass",
+  {
+   "en": "Returned on or after the receipt date",
+   "th": "คืนในหรือหลังวันที่ได้รับ"
+  },
+  "8"
+ ],
+ [
+  "R5",
+  "pass",
+  {
+   "en": "In-store sales have 0 delivery days",
+   "th": "การขายหน้าร้านมีวันจัดส่ง 0 วัน"
+  },
+  "8"
+ ],
+ [
+  "R6",
+  "pass",
+  {
+   "en": "Shipped sales take at least 1 day",
+   "th": "การจัดส่งใช้เวลาอย่างน้อย 1 วัน"
+  },
+  "8"
+ ],
+ [
+  "R7",
+  "pass",
+  {
+   "en": "Sold at or above cost after discount",
+   "th": "ขายไม่ต่ำกว่าต้นทุนหลังหักส่วนลด"
+  },
+  "8"
+ ],
+ [
+  "R8",
+  "pass",
+  {
+   "en": "Line number is not above the order's line count",
+   "th": "เลขรายการไม่เกินจำนวนรายการในออเดอร์"
+  },
+  "8"
+ ],
+ [
+  "R9",
+  "pass",
+  {
+   "en": "Received no later than 2027-02-28",
+   "th": "ได้รับไม่เกิน 2027-02-28"
+  },
+  "8"
+ ],
+ [
+  "R10",
+  "rep",
+  {
+   "en": "Days from receipt to return (reported)",
+   "th": "จำนวนวันจากได้รับถึงคืน (รายงาน)"
+  },
+  "8"
+ ],
+ [
+  "R11",
+  "pass",
+  {
+   "en": "Returned at least 1 day after receipt",
+   "th": "คืนหลังได้รับอย่างน้อย 1 วัน"
+  },
+  "8"
+ ],
+ [
+  "R12",
+  "pass",
+  {
+   "en": "Units kept are zero or more",
+   "th": "จำนวนที่เก็บไว้ตั้งแต่ศูนย์ขึ้นไป"
+  },
+  "8"
+ ],
+ [
+  "R13",
+  "pass",
+  {
+   "en": "Catalog cost is below list price",
+   "th": "ต้นทุนในแคตตาล็อกต่ำกว่าราคาตั้ง"
+  },
+  "8"
+ ],
+ [
+  "T1",
+  "pass",
+  {
+   "en": "Every customer ID exists in the customer table",
+   "th": "รหัสลูกค้าทุกตัวมีในตารางลูกค้า"
+  },
+  "6"
+ ],
+ [
+  "T2",
+  "pass",
+  {
+   "en": "Every product ID exists in the product table",
+   "th": "รหัสสินค้าทุกตัวมีในตารางสินค้า"
+  },
+  "6"
+ ],
+ [
+  "T3",
+  "pass",
+  {
+   "en": "Category at sale matches the catalog",
+   "th": "หมวดตอนขายตรงกับแคตตาล็อก"
+  },
+  "9"
+ ],
+ [
+  "T4",
+  "pass",
+  {
+   "en": "Cost at sale matches the catalog cost",
+   "th": "ต้นทุนตอนขายตรงกับแคตตาล็อก"
+  },
+  "9"
+ ],
+ [
+  "T5",
+  "pass",
+  {
+   "en": "A line's region matches the customer's registered region",
+   "th": "ภูมิภาคของรายการตรงกับที่ลูกค้าลงทะเบียน"
+  },
+  "9"
+ ],
+ [
+  "T6",
+  "rep",
+  {
+   "en": "Selling price compared with list price, by year and channel",
+   "th": "ราคาขายเทียบกับราคาตั้ง แยกตามปีและช่องทาง"
+  },
+  "9"
+ ],
+ [
+  "T7",
+  "rep",
+  {
+   "en": "Registered customers with no orders",
+   "th": "ลูกค้าที่ลงทะเบียนแต่ไม่เคยสั่ง"
+  },
+  "9"
+ ],
+ [
+  "T8",
+  "pass",
+  {
+   "en": "Selling price is at least list price",
+   "th": "ราคาขายไม่ต่ำกว่าราคาตั้ง"
+  },
+  "9"
+ ],
+ [
+  "T9",
+  "pass",
+  {
+   "en": "Signup date is taken from the customer table only",
+   "th": "วันลงทะเบียนใช้จากตารางลูกค้าเท่านั้น"
+  },
+  "9"
+ ],
+ [
+  "C1",
+  "pass",
+  {
+   "en": "Every delivery happened by 2027-02-28",
+   "th": "ทุกการจัดส่งเกิดขึ้นภายใน 2027-02-28"
+  },
+  "11"
+ ],
+ [
+  "C2",
+  "pass",
+  {
+   "en": "Each line had enough time to show a return",
+   "th": "แต่ละรายการมีเวลาพอให้เห็นการคืน"
+  },
+  "11"
+ ],
+ [
+  "C3",
+  "na",
+  {
+   "en": "Future-purchase labels stay blank when unseen (for modelling)",
+   "th": "ป้ายการซื้อในอนาคตเว้นว่างเมื่อยังไม่เห็น (สำหรับโมเดล)"
+  },
+  "11"
+ ],
+ [
+  "C4",
+  "na",
+  {
+   "en": "History features use only earlier orders (for modelling)",
+   "th": "ฟีเจอร์ประวัติใช้เฉพาะออเดอร์ก่อนหน้า (สำหรับโมเดล)"
+  },
+  "11"
+ ],
+ [
+  "P1",
+  "rep",
+  {
+   "en": "Line quantity outliers, raw scale",
+   "th": "ค่าผิดปกติของจำนวนชิ้นต่อรายการ สเกลดิบ"
+  },
+  "11"
+ ],
+ [
+  "P2",
+  "na",
+  {
+   "en": "Moved to EDA: describes the business",
+   "th": "ย้ายไป EDA: อธิบายธุรกิจ"
+  },
+  "11"
+ ],
+ [
+  "P3",
+  "rep",
+  {
+   "en": "Return lag distribution; trigger: lag outside 0–20 days",
+   "th": "การกระจายระยะคืน · เกณฑ์เตือน: ระยะคืนนอกช่วง 0–20 วัน"
+  },
+  "11"
+ ],
+ [
+  "P4",
+  "rep",
+  {
+   "en": "Lines and orders per month; trigger: a month below half the median",
+   "th": "รายการและออเดอร์ต่อเดือน · เกณฑ์เตือน: เดือนที่ต่ำกว่าครึ่งของค่ามัธยฐาน"
+  },
+  "11"
+ ],
+ [
+  "P5",
+  "rep",
+  {
+   "en": "Share of blanks by year and channel; trigger: more than 2× apart",
+   "th": "สัดส่วนค่าว่างแยกตามปีและช่องทาง · เกณฑ์เตือน: ต่างกันเกิน 2 เท่า"
+  },
+  "11"
+ ],
+ [
+  "P6",
+  "na",
+  {
+   "en": "Moved to EDA: describes the business",
+   "th": "ย้ายไป EDA: อธิบายธุรกิจ"
+  },
+  "11"
+ ],
+ [
+  "P7",
+  "rep",
+  {
+   "en": "Customers and products per year, with months covered",
+   "th": "จำนวนลูกค้าและสินค้าต่อปี พร้อมจำนวนเดือนที่มีข้อมูล"
+  },
+  "11"
+ ],
+ [
+  "P8",
+  "rep",
+  {
+   "en": "Line quantity outliers, log scale (pairs with P1)",
+   "th": "ค่าผิดปกติของจำนวนชิ้นต่อรายการ สเกลลอการิทึม (คู่กับ P1)"
+  },
+  "11"
+ ],
+ [
+  "P9",
+  "rep",
+  {
+   "en": "Line revenue outliers, log scale",
+   "th": "ค่าผิดปกติของรายได้ต่อรายการ สเกลลอการิทึม"
+  },
+  "11"
+ ],
+ [
+  "P10",
+  "rep",
+  {
+   "en": "Order value outliers, log scale",
+   "th": "ค่าผิดปกติของมูลค่าออเดอร์ สเกลลอการิทึม"
+  },
+  "12"
+ ],
+ [
+  "P11",
+  "rep",
+  {
+   "en": "Units per order, log scale",
+   "th": "จำนวนชิ้นต่อออเดอร์ สเกลลอการิทึม"
+  },
+  "12"
+ ],
+ [
+  "P12",
+  "rep",
+  {
+   "en": "Net revenue per order (orders above 0), log scale",
+   "th": "รายได้สุทธิต่อออเดอร์ (ออเดอร์ที่มากกว่า 0) สเกลลอการิทึม"
+  },
+  "12"
+ ],
+ [
+  "P13",
+  "na",
+  {
+   "en": "Moved to EDA: gross profit distribution",
+   "th": "ย้ายไป EDA: การกระจายกำไรขั้นต้น"
+  },
+  "12"
+ ],
+ [
+  "P14",
+  "rep",
+  {
+   "en": "Orders per customer, raw scale (training orders)",
+   "th": "จำนวนออเดอร์ต่อลูกค้า สเกลดิบ (ออเดอร์ช่วงฝึก)"
+  },
+  "12"
+ ],
+ [
+  "P15",
+  "rep",
+  {
+   "en": "Spend per customer, log scale (training orders)",
+   "th": "ยอดซื้อต่อลูกค้า สเกลลอการิทึม (ออเดอร์ช่วงฝึก)"
+  },
+  "12"
+ ],
+ [
+  "P16",
+  "rep",
+  {
+   "en": "Revenue lost to returns (returned orders), log scale",
+   "th": "รายได้ที่เสียจากการคืน (ออเดอร์ที่มีการคืน) สเกลลอการิทึม"
+  },
+  "12"
+ ],
+ [
+  "P17",
+  "na",
+  {
+   "en": "Moved to EDA: flags by customer type",
+   "th": "ย้ายไป EDA: ค่าผิดปกติแยกตามประเภทลูกค้า"
+  },
+  "12"
+ ]
+]

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scenario 03 Data Cleaning</title>
+<meta name="claude:search" content="A bilingual (English and Thai) walkthrough of how the Scenario 03 sales data was cleaned before analysis. It starts with the data dictionary and a guide to the rule codes, then explains each of 13 pipeline stages by purpose, method, a short example and its exit check, with rule-level detail in expandable sections. Single-column, minimal grey-and-white report with charts; also called a data-cleaning audit or data quality report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap">
+<style>
+/* Clean, minimal style for a graduate presentation: one family, cool neutrals, colour reserved for the key items. */
+:root{
+  --paper:#F6F7F7; --sheet:#FFFFFF; --ink:#1A1F22; --muted:#5B666A; --rule:#DCE1E2; --accent:#1A1F22; --tint:#F0F2F2;
+  --pass:#2C7A4B; --warn:#9A6A12; --pass-soft:#E3F0E7; --warn-soft:#F6EEDD;
+  /* Colour key: marks, then text-safe tones. */
+  --k-train:#257de0; --k-test:#f47230; --k-raw:#9AA5A9; --k-log:#00b894;
+  --t-train:#1D5FAF; --t-test:#B4501A; --t-raw:#5B666A; --t-log:#00755E;
+  --hi:#3E4A4F; --ctx:#C3CBCE;
+  --body:"Instrument Sans","IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#111618; --sheet:#161B1E; --ink:#E4E9EA; --muted:#9AA5A9; --rule:#2A3236; --accent:#E4E9EA; --tint:#1C2327;
+  --pass:#6CC48E; --warn:#E2B45C; --pass-soft:#16302A; --warn-soft:#33291A;
+  --k-train:#338ced; --k-test:#e76624; --k-raw:#6B777C; --k-log:#00a888;
+  --t-train:#7FB2F0; --t-test:#F0995F; --t-raw:#9AA5A9; --t-log:#4FD1B0;
+  --hi:#C9D1D3; --ctx:#46525A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#111618; --sheet:#161B1E; --ink:#E4E9EA; --muted:#9AA5A9; --rule:#2A3236; --accent:#E4E9EA; --tint:#1C2327;
+  --pass:#6CC48E; --warn:#E2B45C; --pass-soft:#16302A; --warn-soft:#33291A;
+  --k-train:#338ced; --k-test:#e76624; --k-raw:#6B777C; --k-log:#00a888;
+  --t-train:#7FB2F0; --t-test:#F0995F; --t-raw:#9AA5A9; --t-log:#4FD1B0;
+  --hi:#C9D1D3; --ctx:#46525A; color-scheme:dark}
+html[lang="th"]{--body:"IBM Plex Sans Thai","Instrument Sans",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;overflow-x:clip;
+  font-variant-numeric:tabular-nums;padding:32px max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+html[lang="th"] body{line-height:1.75}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:64px;background:var(--sheet);padding:40px 40px 56px;border-radius:4px}
+h1,h2,h3{font-family:var(--body);font-weight:600;margin:0;text-wrap:balance;line-height:1.2}
+p{margin:0}
+ul,ol{margin:0;padding-left:22px}
+li+li{margin-top:6px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--ink);text-decoration-color:var(--rule);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--ink)}
+code{font-size:14px;overflow-wrap:anywhere}
+pre{margin:0;overflow-x:auto;font-size:14px;line-height:1.6}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 16px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--muted)}
+td.r,th.r{text-align:right}
+.scroll{overflow-x:auto}
+.muted{color:var(--muted)} .small{font-size:15px}
+.bar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.nav{display:flex;gap:4px 24px;flex-wrap:wrap;font-size:15px}
+.nav a{text-decoration:none;padding:10px 0;border-bottom:1px solid transparent}
+.nav a:hover{border-color:var(--ink)}
+.tools{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--sheet)}
+.seg button,.btn{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--muted);padding:8px 14px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+.btn{border:1px solid var(--rule);border-radius:6px;color:var(--ink);background:var(--sheet)}
+header{display:flex;flex-direction:column;gap:16px}
+header .src{font-size:15px;color:var(--muted)}
+header h1{font-size:39px;letter-spacing:-0.01em}
+header .ctx{font-size:20px;line-height:1.5}
+.figs{border-top:1px solid var(--rule);padding-top:20px;font-size:20px;line-height:1.55}
+.figs b{font-weight:600}
+.keyline{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:20px}
+.sh{border-bottom:1px solid var(--rule);padding-bottom:12px}
+.sh h2{font-size:31px}
+h3{font-size:20px;margin-top:8px}
+.code{font-weight:600;white-space:nowrap}
+/* key items: semibold word in its text tone, with a swatch */
+.ki{font-weight:600;color:var(--kt);white-space:nowrap}
+.ki::before{content:"";display:inline-block;width:.6em;height:.6em;border-radius:2px;margin-right:.3em;vertical-align:.05em;background:var(--kc)}
+.ki-train{--kt:var(--t-train);--kc:var(--k-train)} .ki-test{--kt:var(--t-test);--kc:var(--k-test)}
+.ki-raw{--kt:var(--t-raw);--kc:var(--k-raw)} .ki-log{--kt:var(--t-log);--kc:var(--k-log)}
+pre .ki::before,figcaption .ki::before,h3 .ki::before{display:none}
+/* expandable */
+details{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+details+details{border-top:0}
+details>summary{cursor:pointer;list-style:none;padding:12px 0;min-height:44px;display:flex;gap:12px;align-items:baseline;font-weight:600}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"+";font-weight:600;color:var(--muted);width:14px;flex:none}
+details[open]>summary::before{content:"−"}
+details>summary .note{margin-left:auto;font-weight:400;color:var(--muted);font-size:14px;text-align:right}
+details>.body{padding:0 0 18px 26px;display:flex;flex-direction:column;gap:12px}
+/* pipeline */
+.map{display:flex;flex-wrap:wrap;gap:6px}
+.map a{font-weight:600;font-size:14px;text-decoration:none;min-width:44px;height:44px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--rule);color:var(--ink);padding:0 8px;background:var(--sheet)}
+.map a.hit{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.stage{display:flex;flex-direction:column;gap:16px;padding:32px 0 8px;border-top:1px solid var(--rule)}
+.stage .head{display:flex;gap:16px;align-items:baseline}
+.stage .num{font-weight:600;font-size:25px;color:var(--muted);line-height:1;min-width:1.6em}
+.stage h3{font-size:25px;margin:0}
+.stage .ids{font-size:14px;color:var(--muted)}
+.lab{font-weight:600;font-size:14px;color:var(--muted);margin-bottom:2px}
+.ex{background:var(--tint);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.ex table{font-size:14px}
+.gate{border-left:3px solid var(--pass);padding:4px 0 4px 14px}
+.gate.trip{border-color:var(--warn)}
+.gate .got{color:var(--muted)}
+.chip{font-weight:600;font-size:13px;padding:2px 9px;border-radius:999px;white-space:nowrap;display:inline-block}
+.chip.pass{color:var(--pass);background:var(--pass-soft)} .chip.fix{color:var(--sheet);background:var(--ink)}
+.chip.keep{color:var(--warn);background:var(--warn-soft)} .chip.rep,.chip.na{color:var(--muted);border:1px solid var(--rule)}
+.st-ok{color:var(--pass);font-weight:600;white-space:nowrap} .st-trip{color:var(--warn);font-weight:600;white-space:nowrap}
+/* scoreboard rows */
+.fam{display:flex;flex-direction:column;gap:6px}
+.fam .lab{margin:0}
+.cells{display:flex;flex-wrap:wrap;gap:5px}
+.cell{font-weight:600;font-size:13px;min-width:44px;height:32px;display:grid;place-items:center;border-radius:6px;border:1px solid transparent}
+.cell.pass{background:var(--pass-soft);color:var(--pass)}
+.cell.fix{background:var(--ink);color:var(--sheet)}
+.cell.keep{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
+.cell.rep{color:var(--muted);border-color:var(--rule)}
+.cell.na{color:var(--muted);border:1px dashed var(--muted)}
+footer{font-size:14px;color:var(--muted)}
+/* charts */
+figure.fig{margin:8px 0 0;display:flex;flex-direction:column;gap:10px;break-inside:avoid}
+figure.fig figcaption{font-size:20px;font-weight:600;line-height:1.35}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chart{position:relative;width:100%;min-height:40px}
+.chart svg{display:block;overflow:visible}
+.chart text{font-family:var(--body);fill:var(--muted);font-size:12px}
+.chart .grid{stroke:var(--rule)} .chart .base{stroke:var(--muted)}
+.chart .ref{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4}
+.chart .ref.raw{stroke:var(--t-raw)} .chart .ref.log{stroke:var(--k-log);stroke-width:2} .chart .ref.trig{stroke:var(--muted);stroke-dasharray:2 4}
+.chart .vl{fill:var(--ink);paint-order:stroke;stroke:var(--sheet);stroke-width:4px;stroke-linejoin:round} .chart .vl.raw{fill:var(--t-raw);font-weight:600} .chart .vl.log{fill:var(--t-log);font-weight:600} .chart .vl.trig{fill:var(--muted)}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.panel-t{font-size:15px;font-weight:600;margin-bottom:4px}
+.fnote{font-size:14px;color:var(--muted)}
+figure.fig details{margin-top:2px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--sheet);font-size:13px;line-height:1.4;padding:6px 10px;border-radius:6px;opacity:0;transition:opacity .08s;z-index:9;max-width:260px}
+@media(max-width:600px){.panels{grid-template-columns:1fr}}
+
+@media(max-width:600px){body{font-size:16px;padding:0}.wrap{padding:24px 18px 48px;border-radius:0;gap:48px}header h1{font-size:31px}.sh h2{font-size:25px}.stage h3{font-size:20px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}details>.body{padding-left:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media print{
+  :root,:root[data-theme="dark"]{color-scheme:light;--paper:#fff;--sheet:#fff;--ink:#1A1F22;--muted:#5B666A;--rule:#DCE1E2;--accent:#1A1F22;--tint:#F0F2F2;
+    --pass:#2C7A4B;--warn:#9A6A12;--pass-soft:#E3F0E7;--warn-soft:#F6EEDD;--k-train:#257de0;--k-test:#f47230;--k-raw:#9AA5A9;--k-log:#00b894;
+    --t-train:#1D5FAF;--t-test:#B4501A;--t-raw:#5B666A;--t-log:#00755E;--hi:#3E4A4F;--ctx:#C3CBCE}
+  body{padding:0} .wrap{padding:0;gap:40px} .bar:first-child,.tools,#exp{display:none}
+  details>.body{display:flex!important} details>summary::before{content:""}
+  figure,.ex,.gate,tr{break-inside:avoid} .stage{break-before:auto}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<div id="tip" role="tooltip"></div>
+<div class="wrap" id="app"><header><h1>How the Scenario 03 data was cleaned</h1></header></div>
+<script>
+{
+let LANG="en";
+try{const s=localStorage.getItem("s03-lang");if(s==="th"||s==="en")LANG=s;}catch(e){}
+const t=x=>x==null?"":(typeof x==="string"||typeof x==="number")?String(x):(x[LANG]??x.en);
+const H=html=>{const d=document.createElement("div");d.innerHTML=html.trim();return d.firstElementChild;};
+const L=(en,th)=>({en,th});
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const isDark=()=>{const d=document.documentElement.dataset.theme;return d?d==="dark":matchMedia("(prefers-color-scheme: dark)").matches;};
+
+// Every number below comes from data/clean (the notebook's outputs).
+const RULES=[["F1", "pass", {"en": "The three yearly files have the same columns in the same order", "th": "ไฟล์รายปีทั้งสามมีคอลัมน์เหมือนกันและเรียงเหมือนกัน"}, "1"], ["F2", "pass", {"en": "Total rows equal the rows in the reference copy", "th": "จำนวนแถวรวมเท่ากับสำเนาอ้างอิง"}, "1"], ["F3", "pass", {"en": "The same line IDs appear as in the reference copy", "th": "รหัสรายการชุดเดียวกับในสำเนาอ้างอิง"}, "1"], ["F4", "pass", {"en": "Each order date falls in its file's year", "th": "วันสั่งของแต่ละแถวอยู่ในปีของไฟล์นั้น"}, "8"], ["F5", "pass", {"en": "Every row records its file and row number", "th": "ทุกแถวบันทึกชื่อไฟล์และเลขแถว"}, "0"], ["F6", "pass", {"en": "No hidden encoding marks or extra spaces", "th": "ไม่มีเครื่องหมาย encoding ซ่อนหรือช่องว่างเกิน"}, "1"], ["F7", "pass", {"en": "Missing values are always blank, never “NA” or “null”", "th": "ค่าที่หายเป็นค่าว่างเสมอ ไม่ใช่ “NA” หรือ “null”"}, "1"], ["F8", "pass", {"en": "Every value matches the reference copy", "th": "ทุกค่าตรงกับสำเนาอ้างอิง"}, "4"], ["K1", "pass", {"en": "Each line ID is used once", "th": "รหัสรายการแต่ละตัวใช้ครั้งเดียว"}, "3"], ["K2", "fix", {"en": "No two rows are identical in every column", "th": "ไม่มีสองแถวที่เหมือนกันทุกคอลัมน์"}, "3"], ["K3", "pass", {"en": "No line ID is shared by two different rows", "th": "ไม่มีรหัสรายการที่ใช้ร่วมกันในสองแถวที่ต่างกัน"}, "3"], ["K4", "pass", {"en": "Each order has each line number once", "th": "แต่ละออเดอร์มีเลขรายการแต่ละเลขครั้งเดียว"}, "3"], ["K5", "pass", {"en": "Each customer ID is used once", "th": "รหัสลูกค้าแต่ละตัวใช้ครั้งเดียว"}, "3"], ["K6", "pass", {"en": "Each product ID is used once", "th": "รหัสสินค้าแต่ละตัวใช้ครั้งเดียว"}, "3"], ["V1", "pass", {"en": "IDs follow their pattern, e.g. L00149", "th": "รหัสตามรูปแบบที่กำหนด เช่น L00149"}, "2"], ["V2", "pass", {"en": "Numbers are plain: no commas, symbols or text", "th": "ตัวเลขเป็นตัวเลขล้วน ไม่มีจุลภาค สัญลักษณ์ หรือข้อความ"}, "2"], ["V3", "pass", {"en": "Counts and delivery days are whole numbers", "th": "จำนวนนับและวันจัดส่งเป็นจำนวนเต็ม"}, "2"], ["V4", "pass", {"en": "Dates are written YYYY-MM-DD", "th": "วันที่เขียนแบบ YYYY-MM-DD"}, "2"], ["V5", "pass", {"en": "Order dates fall between 2024-01-01 and 2026-12-31", "th": "วันสั่งอยู่ระหว่าง 2024-01-01 ถึง 2026-12-31"}, "5"], ["V6", "pass", {"en": "Return dates are no later than 2027-02-28", "th": "วันคืนไม่เกิน 2027-02-28"}, "5"], ["V7", "pass", {"en": "Customers signed up before 2024", "th": "ลูกค้าลงทะเบียนก่อนปี 2024"}, "5"], ["V8", "pass", {"en": "Sales channel is Store, Website or Marketplace", "th": "ช่องทางขายเป็น Store, Website หรือ Marketplace"}, "5"], ["V9", "pass", {"en": "Region is North, Central, East or South", "th": "ภูมิภาคเป็น North, Central, East หรือ South"}, "5"], ["V10", "fix", {"en": "Category is one of the five allowed names", "th": "หมวดเป็นหนึ่งในห้าชื่อที่อนุญาต"}, "5"], ["V11", "pass", {"en": "Customer type and acquisition channel use allowed names", "th": "ประเภทลูกค้าและช่องทางที่มาใช้ชื่อที่อนุญาต"}, "5"], ["V12", "pass", {"en": "Quantity is at least 1", "th": "จำนวนชิ้นอย่างน้อย 1"}, "5"], ["V13", "pass", {"en": "Discount is at least 0 and below 100%", "th": "ส่วนลดตั้งแต่ 0 และต่ำกว่า 100%"}, "5"], ["V14", "pass", {"en": "Discount is 0%, 5%, 10%, 15% or 20%", "th": "ส่วนลดเป็น 0%, 5%, 10%, 15% หรือ 20%"}, "5"], ["V15", "pass", {"en": "Prices and costs are above zero", "th": "ราคาและต้นทุนมากกว่าศูนย์"}, "5"], ["V16", "pass", {"en": "Delivery days are zero or more", "th": "วันจัดส่งตั้งแต่ศูนย์ขึ้นไป"}, "5"], ["V17", "fix", {"en": "Required fields are not blank", "th": "ฟิลด์ที่จำเป็นต้องไม่ว่าง"}, "2"], ["V18", "pass", {"en": "Money has at most 2 decimal places", "th": "จำนวนเงินมีทศนิยมไม่เกิน 2 ตำแหน่ง"}, "5"], ["G1", "pass", {"en": "An order belongs to one customer", "th": "ออเดอร์หนึ่งเป็นของลูกค้ารายเดียว"}, "7"], ["G2", "pass", {"en": "An order has one order date", "th": "ออเดอร์หนึ่งมีวันสั่งเดียว"}, "7"], ["G3", "pass", {"en": "An order has one sales channel", "th": "ออเดอร์หนึ่งมีช่องทางขายเดียว"}, "7"], ["G4", "pass", {"en": "An order has one delivery time", "th": "ออเดอร์หนึ่งมีเวลาจัดส่งเดียว"}, "7"], ["G5", "pass", {"en": "An order has one region (blanks ignored)", "th": "ออเดอร์หนึ่งมีภูมิภาคเดียว (ไม่นับค่าว่าง)"}, "7"], ["G6", "pass", {"en": "Line numbers in an order run 1, 2, 3 with no gaps", "th": "เลขรายการในออเดอร์เรียง 1, 2, 3 ไม่ขาด"}, "7"], ["G7", "pass", {"en": "A product appears once per order", "th": "สินค้าหนึ่งปรากฏครั้งเดียวต่อออเดอร์"}, "7"], ["G8", "keep", {"en": "An order has one return date", "th": "ออเดอร์หนึ่งมีวันคืนเดียว"}, "7"], ["G9", "pass", {"en": "A customer signed up before their first order", "th": "ลูกค้าลงทะเบียนก่อนสั่งครั้งแรก"}, "7"], ["G10", "pass", {"en": "A customer always orders from the same region", "th": "ลูกค้าสั่งจากภูมิภาคเดียวเสมอ"}, "7"], ["G11", "pass", {"en": "An order has one discount", "th": "ออเดอร์หนึ่งมีส่วนลดเดียว"}, "7"], ["G12", "pass", {"en": "An order has 1 to 3 lines", "th": "ออเดอร์หนึ่งมี 1 ถึง 3 รายการ"}, "7"], ["G13", "pass", {"en": "A product always has the same category", "th": "สินค้าหนึ่งมีหมวดเดียวเสมอ"}, "7"], ["G14", "pass", {"en": "A product always has the same cost", "th": "สินค้าหนึ่งมีต้นทุนเดียวเสมอ"}, "7"], ["G15", "pass", {"en": "A product has one price per year and channel", "th": "สินค้าหนึ่งมีราคาเดียวต่อปีและช่องทาง"}, "7"], ["R1", "pass", {"en": "Units returned are between 0 and units bought", "th": "จำนวนคืนอยู่ระหว่าง 0 ถึงจำนวนที่ซื้อ"}, "8"], ["R2", "pass", {"en": "A return date exists exactly when something was returned", "th": "มีวันคืนก็ต่อเมื่อมีการคืนจริง"}, "8"], ["R3", "pass", {"en": "Returned on or after the order date", "th": "คืนในหรือหลังวันสั่ง"}, "8"], ["R4", "pass", {"en": "Returned on or after the receipt date", "th": "คืนในหรือหลังวันที่ได้รับ"}, "8"], ["R5", "pass", {"en": "In-store sales have 0 delivery days", "th": "การขายหน้าร้านมีวันจัดส่ง 0 วัน"}, "8"], ["R6", "pass", {"en": "Shipped sales take at least 1 day", "th": "การจัดส่งใช้เวลาอย่างน้อย 1 วัน"}, "8"], ["R7", "pass", {"en": "Sold at or above cost after discount", "th": "ขายไม่ต่ำกว่าต้นทุนหลังหักส่วนลด"}, "8"], ["R8", "pass", {"en": "Line number is not above the order's line count", "th": "เลขรายการไม่เกินจำนวนรายการในออเดอร์"}, "8"], ["R9", "pass", {"en": "Received no later than 2027-02-28", "th": "ได้รับไม่เกิน 2027-02-28"}, "8"], ["R10", "rep", {"en": "Days from receipt to return (reported)", "th": "จำนวนวันจากได้รับถึงคืน (รายงาน)"}, "8"], ["R11", "pass", {"en": "Returned at least 1 day after receipt", "th": "คืนหลังได้รับอย่างน้อย 1 วัน"}, "8"], ["R12", "pass", {"en": "Units kept are zero or more", "th": "จำนวนที่เก็บไว้ตั้งแต่ศูนย์ขึ้นไป"}, "8"], ["R13", "pass", {"en": "Catalog cost is below list price", "th": "ต้นทุนในแคตตาล็อกต่ำกว่าราคาตั้ง"}, "8"], ["T1", "pass", {"en": "Every customer ID exists in the customer table", "th": "รหัสลูกค้าทุกตัวมีในตารางลูกค้า"}, "6"], ["T2", "pass", {"en": "Every product ID exists in the product table", "th": "รหัสสินค้าทุกตัวมีในตารางสินค้า"}, "6"], ["T3", "pass", {"en": "Category at sale matches the catalog", "th": "หมวดตอนขายตรงกับแคตตาล็อก"}, "9"], ["T4", "pass", {"en": "Cost at sale matches the catalog cost", "th": "ต้นทุนตอนขายตรงกับแคตตาล็อก"}, "9"], ["T5", "pass", {"en": "A line's region matches the customer's registered region", "th": "ภูมิภาคของรายการตรงกับที่ลูกค้าลงทะเบียน"}, "9"], ["T6", "rep", {"en": "Selling price compared with list price, by year and channel", "th": "ราคาขายเทียบกับราคาตั้ง แยกตามปีและช่องทาง"}, "9"], ["T7", "rep", {"en": "Registered customers with no orders", "th": "ลูกค้าที่ลงทะเบียนแต่ไม่เคยสั่ง"}, "9"], ["T8", "pass", {"en": "Selling price is at least list price", "th": "ราคาขายไม่ต่ำกว่าราคาตั้ง"}, "9"], ["T9", "pass", {"en": "Signup date is taken from the customer table only", "th": "วันลงทะเบียนใช้จากตารางลูกค้าเท่านั้น"}, "9"], ["C1", "pass", {"en": "Every delivery happened by 2027-02-28", "th": "ทุกการจัดส่งเกิดขึ้นภายใน 2027-02-28"}, "11"], ["C2", "pass", {"en": "Each line had enough time to show a return", "th": "แต่ละรายการมีเวลาพอให้เห็นการคืน"}, "11"], ["C3", "na", {"en": "Future-purchase labels stay blank when unseen (for modelling)", "th": "ป้ายการซื้อในอนาคตเว้นว่างเมื่อยังไม่เห็น (สำหรับโมเดล)"}, "11"], ["C4", "na", {"en": "History features use only earlier orders (for modelling)", "th": "ฟีเจอร์ประวัติใช้เฉพาะออเดอร์ก่อนหน้า (สำหรับโมเดล)"}, "11"], ["P1", "rep", {"en": "Line quantity outliers, raw scale", "th": "ค่าผิดปกติของจำนวนชิ้นต่อรายการ สเกลดิบ"}, "11"], ["P2", "na", {"en": "Moved to EDA: describes the business", "th": "ย้ายไป EDA: อธิบายธุรกิจ"}, "11"], ["P3", "rep", {"en": "Return lag distribution; trigger: lag outside 0–20 days", "th": "การกระจายระยะคืน · เกณฑ์เตือน: ระยะคืนนอกช่วง 0–20 วัน"}, "11"], ["P4", "rep", {"en": "Lines and orders per month; trigger: a month below half the median", "th": "รายการและออเดอร์ต่อเดือน · เกณฑ์เตือน: เดือนที่ต่ำกว่าครึ่งของค่ามัธยฐาน"}, "11"], ["P5", "rep", {"en": "Share of blanks by year and channel; trigger: more than 2× apart", "th": "สัดส่วนค่าว่างแยกตามปีและช่องทาง · เกณฑ์เตือน: ต่างกันเกิน 2 เท่า"}, "11"], ["P6", "na", {"en": "Moved to EDA: describes the business", "th": "ย้ายไป EDA: อธิบายธุรกิจ"}, "11"], ["P7", "rep", {"en": "Customers and products per year, with months covered", "th": "จำนวนลูกค้าและสินค้าต่อปี พร้อมจำนวนเดือนที่มีข้อมูล"}, "11"], ["P8", "rep", {"en": "Line quantity outliers, log scale (pairs with P1)", "th": "ค่าผิดปกติของจำนวนชิ้นต่อรายการ สเกลลอการิทึม (คู่กับ P1)"}, "11"], ["P9", "rep", {"en": "Line revenue outliers, log scale", "th": "ค่าผิดปกติของรายได้ต่อรายการ สเกลลอการิทึม"}, "11"], ["P10", "rep", {"en": "Order value outliers, log scale", "th": "ค่าผิดปกติของมูลค่าออเดอร์ สเกลลอการิทึม"}, "12"], ["P11", "rep", {"en": "Units per order, log scale", "th": "จำนวนชิ้นต่อออเดอร์ สเกลลอการิทึม"}, "12"], ["P12", "rep", {"en": "Net revenue per order (orders above 0), log scale", "th": "รายได้สุทธิต่อออเดอร์ (ออเดอร์ที่มากกว่า 0) สเกลลอการิทึม"}, "12"], ["P13", "na", {"en": "Moved to EDA: gross profit distribution", "th": "ย้ายไป EDA: การกระจายกำไรขั้นต้น"}, "12"], ["P14", "rep", {"en": "Orders per customer, raw scale (training orders)", "th": "จำนวนออเดอร์ต่อลูกค้า สเกลดิบ (ออเดอร์ช่วงฝึก)"}, "12"], ["P15", "rep", {"en": "Spend per customer, log scale (training orders)", "th": "ยอดซื้อต่อลูกค้า สเกลลอการิทึม (ออเดอร์ช่วงฝึก)"}, "12"], ["P16", "rep", {"en": "Revenue lost to returns (returned orders), log scale", "th": "รายได้ที่เสียจากการคืน (ออเดอร์ที่มีการคืน) สเกลลอการิทึม"}, "12"], ["P17", "na", {"en": "Moved to EDA: flags by customer type", "th": "ย้ายไป EDA: ค่าผิดปกติแยกตามประเภทลูกค้า"}, "12"]]; // [code, status, {en,th} description, stage]
+const ST={pass:{c:"pass",l:L("Passed","ผ่าน")},fix:{c:"fix",l:L("Broke, then fixed","พบปัญหา แล้วแก้ไข")},keep:{c:"keep",l:L("Broke, but the data is valid","พบปัญหา แต่ข้อมูลถูกต้อง")},rep:{c:"rep",l:L("Report only","รายงานเท่านั้น")},na:{c:"na",l:L("Not applicable","ไม่เกี่ยวข้อง")}};
+
+// ---------- 1. data dictionary
+const TABLES=[
+ [L("Order lines","รายการสั่งซื้อ"),"order_line_2024.csv, …2025, …2026","5,000",L("one product in one order","สินค้าหนึ่งรายการในหนึ่งออเดอร์")],
+ [L("Reference copy","สำเนาอ้างอิง"),"order_lines.csv","5,000",L("the same lines in one file, used only to check","รายการเดียวกันในไฟล์เดียว ใช้ตรวจสอบเท่านั้น")],
+ [L("Customers","ลูกค้า"),"customers.csv","450",L("one registered customer","ลูกค้าที่ลงทะเบียนหนึ่งราย")],
+ [L("Products","สินค้า"),"products.csv","100",L("one catalog product","สินค้าในแคตตาล็อกหนึ่งรายการ")]
+];
+const FIELDS=[
+ ["line_id",L("text","ข้อความ"),L("L + 5 digits, e.g. L00149","L ตามด้วยเลข 5 หลัก เช่น L00149"),L("no","ไม่ได้")],
+ ["order_id",L("text","ข้อความ"),L("O + 5 digits","O ตามด้วยเลข 5 หลัก"),L("no","ไม่ได้")],
+ ["line_number",L("whole number","จำนวนเต็ม"),L("1, 2, 3 … within the order","1, 2, 3 … ภายในออเดอร์"),L("no","ไม่ได้")],
+ ["customer_id",L("text","ข้อความ"),L("C + 4 digits","C ตามด้วยเลข 4 หลัก"),L("no","ไม่ได้")],
+ ["product_id",L("text","ข้อความ"),L("P + 3 digits","P ตามด้วยเลข 3 หลัก"),L("no","ไม่ได้")],
+ ["order_date",L("date","วันที่"),"2024-01-01 … 2026-12-31",L("no","ไม่ได้")],
+ ["sales_channel",L("category","หมวดหมู่"),"Store, Website, Marketplace",L("no","ไม่ได้")],
+ ["quantity",L("whole number","จำนวนเต็ม"),L("1 or more","ตั้งแต่ 1"),L("no","ไม่ได้")],
+ ["unit_price",L("money","เงิน"),L("above 0","มากกว่า 0"),L("no","ไม่ได้")],
+ ["discount_pct",L("decimal","ทศนิยม"),"0, 0.05, 0.10, 0.15, 0.20",L("no","ไม่ได้")],
+ ["unit_cost_at_sale",L("money","เงิน"),L("above 0","มากกว่า 0"),L("no","ไม่ได้")],
+ ["delivery_days",L("whole number","จำนวนเต็ม"),L("Store: 0; shipped: 1 or more","Store: 0 · จัดส่ง: ตั้งแต่ 1"),L("no","ไม่ได้")],
+ ["returned_quantity",L("whole number","จำนวนเต็ม"),L("0 up to quantity","0 ถึง quantity"),L("no","ไม่ได้")],
+ ["return_date",L("date","วันที่"),L("on or before 2027-02-28","ไม่เกิน 2027-02-28"),L("only if nothing was returned","ได้ ถ้าไม่มีการคืน")],
+ ["region_at_order",L("category","หมวดหมู่"),"North, Central, East, South",L("no","ไม่ได้")],
+ ["category_at_sale",L("category","หมวดหมู่"),"Electronics, Home, Office, Outdoor, Accessories",L("no","ไม่ได้")]
+];
+// Rule families: letter, name, what it checks, plain example
+const FAMS=[
+ ["F",L("File","ไฟล์"),L("The files themselves: same columns, same rows as the reference copy, clean encoding.","ตัวไฟล์: คอลัมน์เหมือนกัน แถวตรงกับสำเนาอ้างอิง encoding ถูกต้อง"),L("F1: all three yearly files have the same columns in the same order.","F1: ไฟล์รายปีทั้งสามมีคอลัมน์เหมือนกัน เรียงเหมือนกัน")],
+ ["K",L("Key","คีย์"),L("Identifiers: no duplicate rows, each ID used once.","รหัส: ไม่มีแถวซ้ำ และแต่ละรหัสใช้ครั้งเดียว"),L("K2: no two rows are identical in every column.","K2: ไม่มีสองแถวที่เหมือนกันทุกคอลัมน์")],
+ ["V",L("Value","ค่า"),L("One field on its own: type, allowed values, range, not blank.","ฟิลด์เดียวโดยลำพัง: ชนิด ค่าที่อนุญาต ช่วงค่า ไม่ว่าง"),L("V10: the category is one of the five allowed names.","V10: หมวดเป็นหนึ่งในห้าชื่อที่อนุญาต")],
+ ["G",L("Group","กลุ่ม"),L("Lines of the same order, customer or product agree with each other.","รายการในออเดอร์ ลูกค้า หรือสินค้าเดียวกัน ต้องตรงกัน"),L("G5: every line of an order has the same region.","G5: ทุกรายการในออเดอร์มีภูมิภาคเดียวกัน")],
+ ["R",L("Row","แถว"),L("Fields within one row make sense together.","ฟิลด์ภายในแถวเดียวสมเหตุสมผลร่วมกัน"),L("R1: you can't return more units than you bought.","R1: คืนสินค้าได้ไม่เกินจำนวนที่ซื้อ")],
+ ["T",L("Table","ตาราง"),L("Order lines agree with the customer and product tables.","รายการสั่งซื้อตรงกับตารางลูกค้าและสินค้า"),L("T5: a line's region matches the customer's registered region.","T5: ภูมิภาคของรายการตรงกับที่ลูกค้าลงทะเบียน")],
+ ["C",L("Censoring","การสังเกตไม่ครบ"),L("Outcomes we can't see yet because data stops on 28 Feb 2027.","ผลที่ยังมองไม่เห็นเพราะข้อมูลสิ้นสุด 28 ก.พ. 2027"),L("C2: a line's return is fully observed only if enough days have passed.","C2: การคืนของรายการจะเห็นครบก็ต่อเมื่อผ่านไปนานพอ")],
+ ["D",L("Derived","ค่าที่คำนวณ"),L("New measures built from checked fields.","ตัวชี้วัดใหม่ที่คำนวณจากฟิลด์ที่ตรวจแล้ว"),L("D2: net revenue = kept units × price after discount.","D2: รายได้สุทธิ = จำนวนที่เก็บ × ราคาหลังส่วนลด")],
+ ["P",L("Plausibility","ความสมเหตุสมผล"),L("P1, P3–P5, P7–P16: data-quality checks with triggers and outlier checks; they never change the data. P2, P6, P13 and P17 describe the business and run in EDA.","P1, P3–P5, P7–P16: การตรวจคุณภาพข้อมูลพร้อมเกณฑ์เตือน และการตรวจค่าผิดปกติ ไม่เปลี่ยนข้อมูล ส่วน P2, P6, P13 และ P17 อธิบายธุรกิจและทำใน EDA"),L("P10: order values outside the log-scale fences.","P10: มูลค่าออเดอร์ที่อยู่นอกรั้วสเกลลอการิทึม")]
+];
+const OTHER=[
+ ["RC1–RC6",L("Reconciliation check: totals that must still add up after cleaning","การกระทบยอด: ยอดที่ต้องยังตรงกันหลังทำความสะอาด")],
+ ["Q1–Q8",L("Open question the dictionary leaves for us to decide from the data","คำถามที่พจนานุกรมให้เราตัดสินจากข้อมูล")],
+ [L("Hard","Hard"),L("Must always hold. A break is fixed or flagged.","ต้องเป็นจริงเสมอ ถ้าผิดต้องแก้หรือติดธง")],
+ [L("Soft","Soft"),L("Usually holds. A break is investigated; it may be valid.","มักเป็นจริง ถ้าผิดต้องตรวจสอบ อาจถูกต้องก็ได้")],
+ [L("Report","Report"),L("Describes the data. Never changes it.","อธิบายข้อมูล ไม่เปลี่ยนข้อมูล")],
+ ["<field>_raw",L("Column keeping the original value of a field we changed","คอลัมน์เก็บค่าเดิมของฟิลด์ที่ถูกแก้")],
+ ["<field>_fill_source",L("Column saying where a filled value came from (order or customer)","คอลัมน์บอกแหล่งของค่าที่เติม (ออเดอร์หรือลูกค้า)")],
+ ["flag_<code>",L("Column marking rows that still break a rule after cleaning","คอลัมน์ระบุแถวที่ยังผิดกฎหลังทำความสะอาด")],
+ ["check()",L("Notebook function: measures a rule and records the result; never stops the run","ฟังก์ชันใน notebook: วัดกฎและบันทึกผล ไม่หยุดการทำงาน")],
+ ["gate()",L("Notebook function: the exit check at the end of each stage; stops the run if it fails","ฟังก์ชันใน notebook: ด่านตรวจท้ายแต่ละขั้น หยุดการทำงานถ้าไม่ผ่าน")],
+ ["EDA",L("Exploratory data analysis: the next step, which uses this clean data","การวิเคราะห์ข้อมูลเชิงสำรวจ: ขั้นต่อไปที่ใช้ข้อมูลที่สะอาดนี้")]
+];
+const KINDS=[
+ [L("Format","รูปแบบ"),L("The value is right but spelled wrong.","ค่าถูก แต่สะกดผิด"),L("Fix the spelling.","แก้การสะกด"),"home → Home"],
+ [L("Recoverable","กู้คืนได้"),L("The value is missing, but another field proven to agree has it.","ค่าหาย แต่ฟิลด์อื่นที่พิสูจน์แล้วว่าตรงกันมีค่านั้น"),L("Fill it from that field.","เติมจากฟิลด์นั้น"),L("a blank region filled from the same order","ภูมิภาคว่าง เติมจากออเดอร์เดียวกัน")],
+ [L("Unresolved","แก้ไม่ได้"),L("The value is wrong and nothing trustworthy can fix it.","ค่าผิดและไม่มีทางแก้ที่เชื่อถือได้"),L("Keep it and flag it.","เก็บไว้และติดธง"),L("none in this data","ไม่พบในข้อมูลนี้")],
+ [L("Legitimate","ถูกต้อง"),L("It looks odd but is real.","ดูผิดปกติแต่เป็นจริง"),L("Keep it.","เก็บไว้"),L("two return dates in one order","สองวันคืนในออเดอร์เดียว")]
+];
+
+// ---------- 2. stages
+const XT=(cols,rows)=>`<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${t(c)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${t(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const mkStages=()=>[
+ {k:"0",ids:"F5",t:L("Load the files and record where each row came from","โหลดไฟล์และบันทึกที่มาของทุกแถว"),
+  p:L("Make every row traceable back to its file and line.","ให้ทุกแถวย้อนกลับไปหาไฟล์และบรรทัดต้นทางได้"),
+  m:[L("Read every file as plain text, so nothing is converted without us seeing it.","อ่านทุกไฟล์เป็นข้อความล้วน เพื่อไม่ให้มีการแปลงค่าโดยไม่รู้ตัว"),L("Add three tracking columns: source_file, source_row and a unique audit_id.","เพิ่มคอลัมน์ติดตามสามคอลัมน์: source_file, source_row และ audit_id ที่ไม่ซ้ำ"),L("Load the reference copy on its own; never add it to the data.","โหลดสำเนาอ้างอิงแยกไว้ ไม่นำมารวมกับข้อมูล")],
+  g:L("Row count equals the three files added together, and every audit_id is unique.","จำนวนแถวเท่ากับผลรวมของสามไฟล์ และ audit_id ไม่ซ้ำกันเลย"),r:"1,664 + 1,727 + 1,609 = 5,000"},
+ {k:"1",ids:"F1–F3, F6, F7",t:L("Check the files line up","ตรวจว่าไฟล์ตรงกัน"),
+  p:L("Make sure the three yearly files can be stacked into one table safely.","ให้แน่ใจว่าไฟล์รายปีทั้งสามต่อกันเป็นตารางเดียวได้อย่างปลอดภัย"),
+  m:[L("Compare column names and their order across the files.","เทียบชื่อคอลัมน์และลำดับของทุกไฟล์"),L("Compare the row count and the set of line IDs with the reference copy.","เทียบจำนวนแถวและชุดรหัสรายการกับสำเนาอ้างอิง"),L("Look for hidden encoding marks, extra spaces and placeholders such as “NA”.","หาเครื่องหมาย encoding ที่ซ่อนอยู่ ช่องว่างเกิน และค่าแทนอย่าง “NA”")],
+  g:L("Rule F1 passes: all files have the same 16 columns in the same order.","กฎ F1 ผ่าน: ทุกไฟล์มี 16 คอลัมน์เหมือนกันและเรียงเหมือนกัน"),r:L("All 5 rules passed.","ผ่านทั้ง 5 กฎ")},
+ {k:"2",ids:"V1–V4, V17",t:L("Turn text into numbers and dates","แปลงข้อความเป็นตัวเลขและวันที่"),
+  p:L("Convert text into proper types without losing any value silently.","แปลงข้อความเป็นชนิดข้อมูลที่ถูกต้อง โดยไม่มีค่าใดหายไปเงียบ ๆ"),
+  m:[L("Check the raw text first: ID patterns, plain numbers, dates written YYYY-MM-DD.","ตรวจข้อความดิบก่อน: รูปแบบรหัส ตัวเลขล้วน วันที่แบบ YYYY-MM-DD"),L("Then convert. Anything that fails becomes blank and is flagged.","จากนั้นจึงแปลง ค่าที่แปลงไม่ได้จะกลายเป็นค่าว่างและถูกติดธง"),L("Count required fields that are blank.","นับฟิลด์ที่จำเป็นแต่ว่าง")],
+  x:{h:L("Why check before converting (made-up values)","ทำไมต้องตรวจก่อนแปลง (ค่าสมมติ)"),b:XT([L("Raw text","ข้อความดิบ"),L("Rule","กฎ"),L("Without the check","ถ้าไม่ตรวจ")],[["1,299","V2",L("silently becomes blank","กลายเป็นค่าว่างโดยไม่รู้ตัว")],["2025/03/01","V4",L("may be read as the wrong date","อาจถูกอ่านเป็นวันที่ผิด")]])},
+  g:L("Every column has its intended type, and new blanks equal the number of failed conversions.","ทุกคอลัมน์ได้ชนิดที่ตั้งใจ และค่าว่างใหม่เท่ากับจำนวนที่แปลงไม่สำเร็จ"),r:L("No conversion failed. 250 blank regions found (rule V17).","แปลงสำเร็จทั้งหมด พบภูมิภาคว่าง 250 แถว (กฎ V17)")},
+ {k:"3",ids:"K1–K6",t:L("Remove duplicates and check IDs","ตัดแถวซ้ำและตรวจรหัส"),
+  p:L("Make sure each order line appears exactly once.","ให้แต่ละรายการสั่งซื้อปรากฏเพียงครั้งเดียว"),
+  m:[L("Where two rows are identical in every column, drop the later one (rule K2).","ถ้าสองแถวเหมือนกันทุกคอลัมน์ ให้ตัดแถวที่มาทีหลัง (กฎ K2)"),L("If a line ID still repeats with different values, flag both and drop neither (rule K3).","ถ้ารหัสรายการยังซ้ำแต่ค่าต่างกัน ให้ติดธงทั้งคู่และไม่ตัดทิ้ง (กฎ K3)"),L("Save every dropped row to dropped_rows.csv.","บันทึกทุกแถวที่ตัดไว้ใน dropped_rows.csv")],
+  x:{h:L("Real example","ตัวอย่างจริง"),b:XT([L("File, row","ไฟล์ แถว"),"line_id",L("Values","ค่า"),L("Action","การจัดการ")],[["2024, 37","L00149",L("identical","เหมือนกัน"),L("kept","เก็บไว้")],["2024, 38","L00149",L("identical","เหมือนกัน"),L("dropped","ตัดออก")]])},
+  g:L("No identical rows remain, and kept rows plus dropped rows equal the raw rows.","ไม่เหลือแถวที่เหมือนกัน และแถวที่เก็บรวมกับแถวที่ตัดเท่ากับแถวดิบ"),r:L("20 dropped: 4,980 + 20 = 5,000.","ตัด 20 แถว: 4,980 + 20 = 5,000")},
+ {k:"4",ids:"F8",t:L("Compare with the reference copy","เทียบกับสำเนาอ้างอิง"),
+  p:L("Confirm the yearly files say exactly what the reference copy says.","ยืนยันว่าไฟล์รายปีตรงกับสำเนาอ้างอิงทุกค่า"),
+  m:[L("Match each line to its copy by line ID, then count differences in every column.","จับคู่แต่ละรายการกับสำเนาด้วยรหัสรายการ แล้วนับความต่างในทุกคอลัมน์"),L("Without a reference copy, mark this stage “not applicable” and use another check, such as monthly totals from the source system.","ถ้าไม่มีสำเนาอ้างอิง ให้ระบุขั้นนี้ว่า “ไม่เกี่ยวข้อง” และใช้การตรวจอื่นแทน เช่น ยอดรายเดือนจากระบบต้นทาง")],
+  g:L("Matching does not change the row count.","การจับคู่ไม่ทำให้จำนวนแถวเปลี่ยน"),r:L("0 differences in any column.","ไม่พบความต่างในทุกคอลัมน์")},
+ {k:"5",ids:"V5–V16, V18",t:L("Check allowed values and ranges","ตรวจค่าที่อนุญาตและช่วงค่า"),
+  p:L("Check each field against its allowed values and limits from the dictionary.","ตรวจแต่ละฟิลด์กับค่าและช่วงที่พจนานุกรมอนุญาต"),
+  m:[L("Compare each category with its allowed list.","เทียบแต่ละหมวดหมู่กับรายการที่อนุญาต"),L("If it differs only in capital letters, fix it (a format problem). Otherwise flag it.","ถ้าต่างแค่ตัวพิมพ์ใหญ่เล็ก ให้แก้ (ปัญหารูปแบบ) ถ้าต่างอย่างอื่นให้ติดธง"),L("Check date windows, that prices are above zero, and the allowed discount steps.","ตรวจช่วงวันที่ ราคาต้องมากกว่าศูนย์ และขั้นของส่วนลดที่อนุญาต")],
+  x:{h:L("Example","ตัวอย่าง"),b:XT([L("Raw value","ค่าดิบ"),L("Kind of problem","ประเภทปัญหา"),L("Result","ผล")],[["home",L("format","รูปแบบ"),L("changed to Home; “home” kept in category_at_sale_raw","แก้เป็น Home · เก็บ “home” ไว้ใน category_at_sale_raw")],[L("Furniture (made up)","Furniture (ค่าสมมติ)"),L("unresolved","แก้ไม่ได้"),L("flagged, not changed","ติดธง ไม่แก้ค่า")]])},
+  g:L("Only values that aren't allowed still break the rules, and rows changed equal rows logged.","เหลือเฉพาะค่าที่ไม่อนุญาตที่ยังผิดกฎ และจำนวนแถวที่แก้เท่ากับแถวที่บันทึก"),r:L("80 lower-case categories fixed.","แก้ชื่อหมวดตัวพิมพ์เล็ก 80 แถว")},
+ {k:"6",ids:"T1–T2",t:L("Check every customer and product exists","ตรวจว่าลูกค้าและสินค้ามีอยู่จริง"),
+  p:L("Every order line must point to a real customer and a real product.","ทุกรายการต้องชี้ไปยังลูกค้าและสินค้าที่มีอยู่จริง"),
+  m:[L("Look up each customer ID and product ID in its table.","ค้นหารหัสลูกค้าและรหัสสินค้าในตารางของแต่ละตัว")],
+  g:L("Joining the customer and product tables does not change the row count.","การเชื่อมตารางลูกค้าและสินค้าไม่ทำให้จำนวนแถวเปลี่ยน"),r:L("Every customer and product was found.","พบลูกค้าและสินค้าครบทุกราย")},
+ {k:"7",ids:"G1–G15",t:L("Check consistency within each order, customer and product","ตรวจความสอดคล้องในออเดอร์ ลูกค้า และสินค้า"),
+  p:L("Facts that belong to an order, customer or product must be the same on all its lines.","ข้อมูลที่เป็นของออเดอร์ ลูกค้า หรือสินค้า ต้องเหมือนกันทุกรายการ"),
+  m:[L("Per order: one customer, date, channel, delivery time, region and discount.","ต่อออเดอร์: ลูกค้า วันที่ ช่องทาง เวลาจัดส่ง ภูมิภาค และส่วนลด ต้องมีค่าเดียว"),L("Per customer: signed up before the first order, and always the same region.","ต่อลูกค้า: ลงทะเบียนก่อนสั่งครั้งแรก และภูมิภาคเดียวเสมอ"),L("Per product: one category and one cost; one price per year and channel.","ต่อสินค้า: หมวดเดียว ต้นทุนเดียว และราคาเดียวต่อปีและช่องทาง"),L("Copy each group's result back onto its lines.","ส่งผลของแต่ละกลุ่มกลับไปยังรายการของกลุ่มนั้น")],
+  x:{h:L("Real example: one order with two return dates (rule G8)","ตัวอย่างจริง: หนึ่งออเดอร์มีสองวันคืน (กฎ G8)"),b:XT(["order_id","line_id",L("Units returned","จำนวนคืน"),"return_date"],[["O00028","L00054","1","2026-09-09"],["O00028","L00055","1","2026-09-16"]])+`<p>${t(L("54 orders look like this. Customers returned items on different days, so the return date belongs to the line, not the order. The data is valid and was kept.","มี 54 ออเดอร์ลักษณะนี้ ลูกค้าคืนสินค้าต่างวันกัน วันคืนจึงเป็นของรายการ ไม่ใช่ของออเดอร์ ข้อมูลถูกต้องจึงเก็บไว้"))}</p>`},
+  g:L("All 15 rules ran, and every group result was copied back to its lines.","รันครบ 15 กฎ และส่งผลของทุกกลุ่มกลับถึงรายการแล้ว"),r:L("14 passed; G8 broke but the data is valid.","ผ่าน 14 กฎ · G8 ผิดกฎแต่ข้อมูลถูกต้อง")},
+ {k:"8",ids:"F4, R1–R13",t:L("Check logic within each row","ตรวจตรรกะภายในแต่ละแถว"),
+  p:L("Dates, quantities and prices in one row must make sense together.","วันที่ จำนวน และราคาในแถวเดียวต้องสมเหตุสมผลร่วมกัน"),
+  m:[L("Work out the receipt date: order date plus delivery days.","คำนวณวันที่ได้รับ: วันสั่งบวกจำนวนวันจัดส่ง"),L("Check the sequence: ordered, then received, then returned, all by 28 Feb 2027.","ตรวจลำดับ: สั่ง แล้วได้รับ แล้วคืน ทั้งหมดไม่เกิน 28 ก.พ. 2027"),L("Units returned can't exceed units bought, and a return date exists only if something came back.","จำนวนคืนต้องไม่เกินจำนวนซื้อ และมีวันคืนก็ต่อเมื่อมีการคืนจริง"),L("In-store sales have 0 delivery days.","การขายหน้าร้านมีวันจัดส่ง 0 วัน")],
+  x:{h:L("Real example: line L01206","ตัวอย่างจริง: รายการ L01206"),b:`<pre>${t(L(`ordered   2024-01-16
+received  2024-01-18   (2 delivery days)
+returned  2024-02-07   (20 days after receipt)
+bought 5, returned 3, kept 2`,`สั่ง      2024-01-16
+ได้รับ    2024-01-18   (จัดส่ง 2 วัน)
+คืน       2024-02-07   (20 วันหลังได้รับ)
+ซื้อ 5 คืน 3 เก็บ 2`))}</pre>`},
+  c:()=>[fig("lag",L("Every return came within 20 days of receipt","สินค้าทุกชิ้นถูกคืนภายใน 20 วันหลังได้รับ"),[],
+     L(`Days from receipt to return, returned <span class="ki ki-train">training lines</span> (n = ${fmt(CHARTS.lag.n_check)}). The longest is stored as the return window for stage 11.`,`จำนวนวันจากรับถึงคืน รายการคืนใน<span class="ki ki-train">ข้อมูลช่วงฝึก</span> (n = ${fmt(CHARTS.lag.n_check)}) ค่านานสุดใช้เป็นกรอบเวลาคืนในขั้น 11`),
+     tbl([L("Days after receipt","วันหลังได้รับ"),L("Lines","รายการ")],CHARTS.lag.days.map((d,i)=>[d,CHARTS.lag.n[i]]).filter(r=>r[1]).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`)))],
+  g:L(`Every line has a receipt date, and the longest return delay on <span class="ki ki-train">training rows</span> (to 30 Sep 2026) is stored for stage 11.`,`ทุกรายการมีวันที่ได้รับ และบันทึกระยะคืนนานสุดของ<span class="ki ki-train">ข้อมูลช่วงฝึก</span> (ถึง 30 ก.ย. 2026) ไว้ใช้ในขั้น 11`),r:L("All passed. Returns came 3 to 20 days after receipt.","ผ่านทั้งหมด สินค้าถูกคืน 3 ถึง 20 วันหลังได้รับ")},
+ {k:"9",ids:"T3–T9",t:L("Compare with the customer and product tables","เทียบกับตารางลูกค้าและสินค้า"),
+  p:L("Check sales against the catalog and customer list, and measure which source is reliable enough to fill blanks.","ตรวจข้อมูลการขายกับแคตตาล็อกและรายชื่อลูกค้า และวัดว่าแหล่งใดเชื่อถือได้พอจะใช้เติมค่าว่าง"),
+  m:[L("Compare category and cost at sale with the catalog.","เทียบหมวดและต้นทุนตอนขายกับแคตตาล็อก"),L("Compare each line's region with the customer's registered region, using only lines that have one (rule T5).","เทียบภูมิภาคของแต่ละรายการกับภูมิภาคที่ลูกค้าลงทะเบียน เฉพาะรายการที่มีค่า (กฎ T5)"),L("Report the selling price divided by list price, by year and channel.","รายงานราคาขายหารด้วยราคาตั้ง แยกตามปีและช่องทาง")],
+  x:{h:L("Example: measuring rule T5","ตัวอย่าง: การวัดกฎ T5"),b:`<p>${t(L(`Of 4,369 lines with a region in the <span class="ki ki-train">training rows</span> (to 30 Sep 2026), all 4,369 match the customer's registered region. 100% is above the 95% threshold, so the customer's region may fill a blank. All 4,730 lines give the same 100%.`,`จาก 4,369 รายการที่มีภูมิภาคใน<span class="ki ki-train">ข้อมูลช่วงฝึก</span> (ถึง 30 ก.ย. 2026) ทั้ง 4,369 ตรงกับภูมิภาคที่ลูกค้าลงทะเบียน 100% สูงกว่าเกณฑ์ 95% จึงใช้ภูมิภาคของลูกค้าเติมค่าว่างได้ ทุก 4,730 รายการก็ให้ 100% เท่ากัน`))}</p>`},
+  g:L("The rule T5 agreement rate is stored for stage 9b.","บันทึกอัตราความตรงกันของกฎ T5 ไว้ใช้ในขั้น 9b"),r:L("Regions agree 100%. Website sold at 1.12 times list price in 2025–26.","ภูมิภาคตรงกัน 100% · Website ขายที่ 1.12 เท่าของราคาตั้งในปี 2025–26")},
+ {k:"9b",ids:L("fixes","การแก้ไข"),t:L("Fill what can be recovered","เติมสิ่งที่กู้คืนได้"),
+  p:L("Fill blanks, but only from sources shown to agree.","เติมค่าว่าง โดยใช้เฉพาะแหล่งที่พิสูจน์แล้วว่าตรงกัน"),
+  m:[L("First, copy the region from another line of the same order.","อันดับแรก คัดลอกภูมิภาคจากรายการอื่นในออเดอร์เดียวกัน"),L("Otherwise, use the customer's registered region (allowed by rule T5).","ถ้าไม่มี ใช้ภูมิภาคที่ลูกค้าลงทะเบียน (ได้รับอนุญาตจากกฎ T5)"),L("Otherwise, leave it blank and flag it.","ถ้าไม่มีเลย ปล่อยว่างและติดธง"),L("Keep the original value and record where each fill came from, then rerun stages 5 to 9.","เก็บค่าเดิมและบันทึกแหล่งที่เติม แล้วรันขั้น 5 ถึง 9 ซ้ำ")],
+  x:{h:L("Real examples","ตัวอย่างจริง"),b:XT(["line_id",L("Other lines in the order","รายการอื่นในออเดอร์"),L("Filled with","เติมด้วย"),L("Source","แหล่ง")],[["L02152","L02153: Central","Central",L("order","ออเดอร์")],["L01543",L("none","ไม่มี"),L("East (customer C0384)","East (ลูกค้า C0384)"),L("customer","ลูกค้า")]])},
+  g:L("Every fixable must-hold rule now shows 0 breaks, and blanks = filled from order + filled from customer + still blank.","กฎที่ต้องเป็นจริงและแก้ได้ไม่เหลือปัญหา และค่าว่าง = เติมจากออเดอร์ + เติมจากลูกค้า + ที่ยังว่าง"),r:"250 = 205 + 45 + 0"},
+ {k:"10",ids:"D1–D10",t:L("Calculate revenue and profit","คำนวณรายได้และกำไร"),
+  p:L("Calculate each measure once, the same way for every line.","คำนวณตัวชี้วัดแต่ละตัวครั้งเดียว ด้วยวิธีเดียวกันทุกรายการ"),
+  m:[L("Calculate per line, round to 2 decimals (halves round up), then add up.","คำนวณต่อรายการ ปัดเศษ 2 ตำแหน่ง (ครึ่งปัดขึ้น) แล้วจึงรวม"),L("Do this only after every check, so the inputs are clean.","ทำหลังตรวจครบทุกขั้น เพื่อให้ข้อมูลตั้งต้นสะอาด")],
+  x:{h:L("Real example: line L01206 (bought 5, returned 3, price 1,631, 15% off, cost 821)","ตัวอย่างจริง: รายการ L01206 (ซื้อ 5 คืน 3 ราคา 1,631 ลด 15% ต้นทุน 821)"),b:`<pre>${t(L("line revenue","รายได้รวม"))}  = 5 × 1,631 × 0.85      = 6,931.75
+${t(L("net revenue ","รายได้สุทธิ"))}  = 2 × 1,631 × 0.85      = 2,772.70
+${t(L("gross profit","กำไรขั้นต้น"))}  = 2,772.70 − 2 × 821    = 1,130.70</pre>`},
+  g:L("On every line, profit = net revenue − kept units × cost, and net revenue is between 0 and line revenue.","ทุกรายการ กำไร = รายได้สุทธิ − จำนวนที่เก็บ × ต้นทุน และรายได้สุทธิอยู่ระหว่าง 0 กับรายได้รวม"),r:L("Holds on all 4,980 lines.","ถูกต้องทั้ง 4,980 รายการ")},
+ {k:"11",ids:"C1–C4, P1, P3–P5, P7–P9",t:L("Mark what we can't see yet, and check the data's health","ระบุสิ่งที่ยังมองไม่เห็น และตรวจสุขภาพข้อมูล"),
+  p:L("Mark lines whose returns may not have happened yet, check line-level outliers, and run data-quality checks that can fail.","ระบุรายการที่การคืนอาจยังไม่เกิดขึ้น ตรวจค่าผิดปกติระดับรายการ และรันการตรวจคุณภาพข้อมูลที่ไม่ผ่านได้"),
+  c:()=>[
+   fig("qty",L(`The <span class="ki ki-raw">raw fence</span> flags 74 lines; the <span class="ki ki-log">log fence</span> flags none`,`<span class="ki ki-raw">รั้วสเกลดิบ</span>พบ 74 รายการ <span class="ki ki-log">รั้วลอการิทึม</span>ไม่พบเลย`),
+    [["--k-train",L("Training lines","รายการช่วงฝึก")],["--k-test",L("Q4 2026 test lines","รายการชุดทดสอบ Q4 2026")]],
+    L(`Lines by quantity, all 4,980 lines (largest: ${CHARTS.qty.max} units). Fences learned on <span class="ki ki-train">training lines</span> (n = 4,578), then applied to all lines.`,`จำนวนรายการตามจำนวนชิ้น ทั้ง 4,980 รายการ (มากสุด ${CHARTS.qty.max} ชิ้น) รั้วเรียนรู้จาก<span class="ki ki-train">รายการช่วงฝึก</span> (n = 4,578) แล้วใช้กับทุกรายการ`),
+    tbl([L("Units","ชิ้น"),L("Training","ช่วงฝึก"),L("Q4 test","ชุดทดสอบ Q4")],CHARTS.qty.q.map((v,i)=>[v,CHARTS.qty.train[i],CHARTS.qty.test[i]]).filter(r=>r[1]+r[2]).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`))),
+   fig("monthly",L(`No month comes near the trigger (lowest: ${CHARTS.monthly.min})`,`ไม่มีเดือนใดเข้าใกล้เกณฑ์เตือน (ต่ำสุด ${CHARTS.monthly.min})`),[],
+    L(`Orders per month, <span class="ki ki-train">training rows</span> Jan 2024 to Sep 2026 (33 months). P4 trigger, fixed in advance: a month below half the median.`,`ออเดอร์ต่อเดือน <span class="ki ki-train">ข้อมูลช่วงฝึก</span> ม.ค. 2024 ถึง ก.ย. 2026 (33 เดือน) เกณฑ์เตือน P4 ที่กำหนดไว้ก่อน: เดือนที่ต่ำกว่าครึ่งของมัธยฐาน`),
+    tbl([L("Month","เดือน"),L("Orders","ออเดอร์")],CHARTS.monthly.month.map((m,i)=>`<tr><td>${m}</td><td>${CHARTS.monthly.orders[i]}</td></tr>`))),
+   fig("blank",L("Blank regions are a Marketplace trait; the yearly rise is Marketplace's growing share","ภูมิภาคว่างเป็นลักษณะของ Marketplace การเพิ่มขึ้นรายปีมาจากสัดส่วน Marketplace ที่โตขึ้น"),
+    [["--hi",L("Marketplace","Marketplace")],["--ctx",L("All channels","ทุกช่องทาง")]],
+    L(`All <span class="ki ki-train">training lines</span> (n = 4,578). Store and Website have no blank regions in any year. P5 trigger, fixed in advance: rates more than 2× apart between years or channels.`,`<span class="ki ki-train">รายการช่วงฝึก</span>ทั้งหมด (n = 4,578) Store และ Website ไม่มีภูมิภาคว่างเลยทุกปี เกณฑ์เตือน P5 ที่กำหนดไว้ก่อน: อัตราต่างกันเกิน 2 เท่าระหว่างปีหรือช่องทาง`),
+    tbl([L("Year","ปี"),L("Marketplace blank rate","อัตราว่าง Marketplace"),L("Store and Website","Store และ Website"),L("All channels","ทุกช่องทาง"),L("Marketplace share of lines","สัดส่วนรายการ Marketplace")],
+     CHARTS.blank.year.map((y,i)=>`<tr><td>${y}</td><td>${pct(CHARTS.blank.mkt[i])}</td><td>${pct(CHARTS.blank.others[i])}</td><td>${pct(CHARTS.blank.all[i])}</td><td>${pct(CHARTS.blank.share[i])}</td></tr>`)),
+    `<div class="panels" data-chart="blank"><div><p class="panel-t">${t(L("Blank region rate","อัตราภูมิภาคว่าง"))}</p><div class="chart" id="c-blank-rate"></div></div><div><p class="panel-t">${t(L("Marketplace share of lines","สัดส่วนรายการ Marketplace"))}</p><div class="chart" id="c-blank-share"></div></div></div>`)],
+  m:[L(`A line's return is fully observed only if its receipt date plus the longest delay on <span class="ki ki-train">training rows</span> (20 days, the same as all rows) falls on or before 28 Feb 2027.`,`การคืนของรายการจะเห็นครบก็ต่อเมื่อ วันที่ได้รับบวกระยะคืนนานสุดของ<span class="ki ki-train">ข้อมูลช่วงฝึก</span> (20 วัน เท่ากับทุกแถว) ไม่เกิน 28 ก.พ. 2027`),
+     L(`Check line quantity and line revenue for outliers. Fences come from <span class="ki ki-train">training rows</span> and apply to all lines; the <span class="ki ki-log">log scale</span> is the rule, the <span class="ki ki-raw">raw scale</span> is shown for comparison.`,`ตรวจค่าผิดปกติของจำนวนชิ้นและรายได้ต่อรายการ รั้วมาจาก<span class="ki ki-train">ข้อมูลช่วงฝึก</span>และใช้กับทุกรายการ <span class="ki ki-log">สเกลลอการิทึม</span>คือกฎ <span class="ki ki-raw">สเกลดิบ</span>แสดงไว้เพื่อเทียบ`),
+     L(`Run data-quality checks on <span class="ki ki-train">training rows</span>, each with a trigger fixed in advance. A tripped trigger means look, not fix.`,`รันการตรวจคุณภาพข้อมูลบน<span class="ki ki-train">ข้อมูลช่วงฝึก</span> แต่ละข้อมีเกณฑ์เตือนที่กำหนดไว้ก่อน เกณฑ์ที่ถูกกระตุ้นหมายถึงให้ตรวจดู ไม่ใช่ให้แก้`)],
+  x:{h:L("Real example: the last line received","ตัวอย่างจริง: รายการที่ได้รับล่าสุด"),b:`<pre>L04006:     2026-12-27 + 14 ${t(L("days","วัน"))} = 2027-01-10
+${t(L("deadline:","กำหนด:"))}   2027-01-10 + 20 ${t(L("days","วัน"))} = 2027-01-30  ≤  2027-02-28  ✓</pre><p>${t(L("Even the last line had time to show a return, so no return rate is understated.","แม้รายการสุดท้ายก็มีเวลาพอให้เห็นการคืน อัตราการคืนจึงไม่ต่ำเกินจริง"))}</p>`},
+  g:L("Every line is marked as fully observed or not, and P1 and the raw side of P8 flag the same lines.","ทุกรายการถูกระบุว่าสังเกตครบหรือไม่ และ P1 กับฝั่งสเกลดิบของ P8 พบรายการเดียวกัน"),
+  r:L(`0 lines still open. Line quantities: 74 flagged on the <span class="ki ki-raw">raw scale</span>, 0 on the <span class="ki ki-log">log scale</span>; all kept. <span class="st-trip">▲ 2 triggers tripped</span>: blank regions are a Marketplace trait, and Marketplace grew.`,`ไม่มีรายการที่ยังเปิดอยู่ จำนวนชิ้น: <span class="ki ki-raw">สเกลดิบ</span>พบ 74 รายการ <span class="ki ki-log">สเกลลอการิทึม</span>พบ 0 เก็บไว้ทั้งหมด <span class="st-trip">▲ เกณฑ์เตือน 2 ข้อถูกกระตุ้น</span>: ภูมิภาคว่างเป็นลักษณะของ Marketplace และ Marketplace โตขึ้น`)},
+ {k:"12",ids:"P10–P12, P14–P16",t:L("Check for outliers at order and customer level","ตรวจค่าผิดปกติระดับออเดอร์และลูกค้า"),
+  p:L("Look for extreme orders and customers once the orders table exists, changing nothing.","หาออเดอร์และลูกค้าที่สุดโต่งเมื่อมีตารางออเดอร์แล้ว โดยไม่เปลี่ยนข้อมูล"),
+  c:()=>[fig("order_value",L(`The largest order is flagged by the <span class="ki ki-raw">raw fence</span> but sits far inside the <span class="ki ki-log">log fence</span>`,`ออเดอร์ใหญ่สุดถูก<span class="ki ki-raw">รั้วสเกลดิบ</span>ระบุ แต่อยู่ลึกภายใน<span class="ki ki-log">รั้วลอการิทึม</span>`),
+    [["--k-train",L("Training orders","ออเดอร์ช่วงฝึก")],["--k-test",L("Q4 2026 test orders","ออเดอร์ชุดทดสอบ Q4 2026")]],
+    L(`Orders by value, THB, log scale (n = 2,472). Fences learned on 2,281 <span class="ki ki-train">training orders</span>.`,`ออเดอร์ตามมูลค่า บาท สเกลลอการิทึม (n = 2,472) รั้วเรียนรู้จาก<span class="ki ki-train">ออเดอร์ช่วงฝึก</span> 2,281 รายการ`),
+    tbl([L("Order value, THB","มูลค่าออเดอร์ บาท"),L("Training","ช่วงฝึก"),L("Q4 test","ชุดทดสอบ Q4")],CHARTS.order_value.lo.map((lo,i)=>[`${fmt(10**lo)}–${fmt(10**CHARTS.order_value.hi[i])}`,CHARTS.order_value.train[i],CHARTS.order_value.test[i]]).filter(r=>r[1]+r[2]).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`)))],
+  m:[L(`Flag below Q1 − 3×IQR or above Q3 + 3×IQR on the <span class="ki ki-log">log scale</span>, the same rule at every level; the <span class="ki ki-raw">raw scale</span> is shown for comparison only.`,`ระบุค่าที่ต่ำกว่า Q1 − 3×IQR หรือสูงกว่า Q3 + 3×IQR บน<span class="ki ki-log">สเกลลอการิทึม</span> กฎเดียวกันทุกระดับ <span class="ki ki-raw">สเกลดิบ</span>แสดงไว้เพื่อเทียบเท่านั้น`),
+     L(`Fences come from <span class="ki ki-train">training orders</span> and apply to all orders, so the <span class="ki ki-test">Q4 2026 test set</span> shapes nothing.`,`รั้วมาจาก<span class="ki ki-train">ออเดอร์ช่วงฝึก</span>และใช้กับทุกออเดอร์ <span class="ki ki-test">ชุดทดสอบ Q4 2026</span>จึงไม่มีผลต่อรั้วเลย`),
+     L("Fully returned orders (net revenue 0) are counted, not flagged.","ออเดอร์ที่คืนทั้งหมด (รายได้สุทธิ 0) ถูกนับ ไม่ถูกระบุเป็นค่าผิดปกติ"),
+     L("Every flag gets the error test: does it break any rule?","ทุกค่าที่ถูกระบุต้องผ่านการทดสอบข้อผิดพลาด: ผิดกฎข้อใดหรือไม่")],
+  x:{h:L("Real example: the largest order","ตัวอย่างจริง: ออเดอร์ใหญ่สุด"),b:`<pre>O01919 (Website, 28 ${t(L("units","ชิ้น"))}, 3 ${t(L("lines","รายการ"))}, Feb 2025)   65,654 THB
+<span class="ki ki-raw">raw fence</span>:   21,690 THB                      → ${t(L("flagged","ถูกระบุ"))}
+<span class="ki ki-log">log fence</span>:   395,305 THB (≈112× ${t(L("the median","มัธยฐาน"))})  → ${t(L("not flagged","ไม่ถูกระบุ"))}
+${t(L("order: 19× the median, breaks no error rule  → kept","ออเดอร์: 19 เท่าของมัธยฐาน ไม่ผิดกฎใด    → เก็บไว้"))}</pre>`},
+  g:L("Nothing in lines or orders changed, and order totals equal line totals.","ไม่มีสิ่งใดในรายการหรือออเดอร์เปลี่ยน และยอดรวมออเดอร์เท่ากับยอดรวมรายการ"),
+  r:L(`0 flags on the <span class="ki ki-log">log scale</span>; 53 order values on the <span class="ki ki-raw">raw scale</span> (6 in Q4 2026); all kept.`,`<span class="ki ki-log">สเกลลอการิทึม</span>พบ 0 ส่วน<span class="ki ki-raw">สเกลดิบ</span>พบมูลค่าออเดอร์ 53 รายการ (6 รายการอยู่ใน Q4 2026) เก็บไว้ทั้งหมด`)}
+];
+let STAGES=[];
+const HIT={"2":1,"3":1,"5":1,"7":1,"9b":1};
+
+// ---------- 3. results
+const RC=[["RC1",L("Raw rows minus dropped rows equals clean rows","แถวดิบลบแถวที่ตัดเท่ากับแถวที่สะอาด"),"5,000 − 20 = 4,980"],["RC2",L("Quantity and revenue fall only by the dropped rows","จำนวนชิ้นและรายได้ลดลงเท่ากับแถวที่ตัดเท่านั้น"),L("exact to 0.01 baht","ตรงถึง 0.01 บาท")],["RC3",L("Every fixable must-hold rule shows 0 breaks","กฎที่ต้องเป็นจริงและแก้ได้ไม่เหลือปัญหา"),"K2, V10, V17"],["RC4",L("Number of orders unchanged","จำนวนออเดอร์ไม่เปลี่ยน"),"2,472"],["RC5",L("Number of customers and products unchanged","จำนวนลูกค้าและสินค้าไม่เปลี่ยน"),"444, 100"],["RC6",L("Cleaning the reference copy alone gives the same 4,980 lines","ทำความสะอาดสำเนาอ้างอิงแยก ได้ 4,980 รายการเหมือนกัน"),L("identical","ตรงกันทุกค่า")]];
+const KEPT=[[L("Several return dates in one order","หลายวันคืนในออเดอร์เดียว"),L("54 orders. Returns belong to lines; the orders table uses the latest date.","54 ออเดอร์ วันคืนเป็นของรายการ ตารางออเดอร์ใช้วันล่าสุด")],[L("Website priced above list","Website ขายสูงกว่าราคาตั้ง"),L("1.12 times list for every product in 2025–26: a pricing policy.","1.12 เท่าทุกสินค้าในปี 2025–26 จึงเป็นนโยบายราคา")],[L("Customers who never ordered","ลูกค้าที่ไม่เคยสั่ง"),L("6 of 450. Registering without buying is allowed.","6 จาก 450 ราย การลงทะเบียนโดยไม่ซื้อเป็นเรื่องปกติ")],[L("Large quantities","จำนวนชิ้นมาก"),L(`74 lines above the <span class="ki ki-raw">raw fence</span> of 10 units (largest 26), none above the <span class="ki ki-log">log fence</span>: bulk orders.`,`74 รายการเกิน<span class="ki ki-raw">รั้วสเกลดิบ</span> 10 ชิ้น (มากสุด 26) ไม่มีรายการใดเกิน<span class="ki ki-log">รั้วลอการิทึม</span> เป็นออเดอร์จำนวนมาก`)],[L("Large orders","ออเดอร์มูลค่าสูง"),L(`53 orders above the <span class="ki ki-raw">raw fence</span>, none above the <span class="ki ki-log">log fence</span>; every one passes the error rules.`,`53 ออเดอร์เกิน<span class="ki ki-raw">รั้วสเกลดิบ</span> ไม่มีออเดอร์ใดเกิน<span class="ki ki-log">รั้วลอการิทึม</span> และทุกออเดอร์ผ่านกฎข้อผิดพลาด`)]];
+const DEC=[["Q1",L("Is the return date per order or per line?","วันคืนเป็นของออเดอร์หรือรายการ"),L("Per line: 54 orders have different dates","ต่อรายการ: 54 ออเดอร์มีวันต่างกัน")],["Q2",L("Can an order's region differ from the customer's?","ภูมิภาคของออเดอร์ต่างจากของลูกค้าได้ไหม"),L("No: they agree 100%, so blanks are filled from the customer","ไม่: ตรงกัน 100% จึงเติมค่าว่างจากลูกค้า")],["Q3",L("Can a category differ by more than capital letters?","หมวดต่างกันเกินกว่าตัวพิมพ์ได้ไหม"),L("No: every difference was capitals only","ไม่: ทุกความต่างเป็นแค่ตัวพิมพ์")],["Q4",L("Is a price above list a policy or an error?","ราคาสูงกว่าราคาตั้งเป็นนโยบายหรือความผิดพลาด"),L("Policy: Website charged 1.12 times list","นโยบาย: Website ขาย 1.12 เท่า")],["Q5",L("What about orders with some invalid lines?","ออเดอร์ที่มีบางรายการผิดทำอย่างไร"),L("Keep the order and flag it; none needed this","เก็บออเดอร์และติดธง ไม่มีกรณีใดต้องใช้")],["Q6",L("Is the discount set per order?","ส่วนลดกำหนดต่อออเดอร์ไหม"),L("Yes","ใช่")],["Q7",L("Can cost at sale differ from the catalog cost?","ต้นทุนตอนขายต่างจากแคตตาล็อกได้ไหม"),L("Not in this data","ไม่พบในข้อมูลนี้")],["Q8",L("Are outlier flags errors or real values?","ค่าผิดปกติที่ถูกระบุเป็นข้อผิดพลาดหรือค่าจริง"),L("Real: none breaks an error rule, none is extreme on the log scale; whether they are a different buying process is checked in EDA","ค่าจริง: ไม่มีค่าใดผิดกฎ และไม่มีค่าใดสุดโต่งบนสเกลลอการิทึม ส่วนคำถามว่ามาจากพฤติกรรมการซื้อต่างกลุ่มหรือไม่ ตรวจใน EDA")]];
+const OUTS=[["lines_clean.csv",L("4,980 lines with revenue and profit, original values, fill sources and flags","4,980 รายการ พร้อมรายได้ กำไร ค่าเดิม แหล่งที่เติม และธง")],["orders_clean.csv",L("2,472 orders, one row each","2,472 ออเดอร์ หนึ่งแถวต่อออเดอร์")],["rule_summary.csv",L("Every rule with its breaks before and after cleaning","ทุกกฎพร้อมจำนวนปัญหาก่อนและหลัง")],["issue_log.csv",L("Every decision and the reason for it","ทุกการตัดสินใจและเหตุผล")],["dropped_rows.csv",L("The 20 duplicates, with file and row","แถวซ้ำ 20 แถว พร้อมไฟล์และเลขแถว")],["cleaning_results.json",L("Every number on this page","ตัวเลขทุกตัวในหน้านี้")]];
+
+const det=(sum,note,body)=>`<details><summary><span>${t(sum)}</span>${note?`<span class="note">${t(note)}</span>`:""}</summary><div class="body">${body}</div></details>`;
+const count=s=>RULES.filter(r=>r[1]===s).length;
+const tbl=(cols,rows)=>`<div class="scroll"><table class="stack"><thead><tr>${cols.map(c=>`<th>${t(c)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+
+// ---------- charts (inline SVG; data from page_charts.json, filled at build time)
+const CHARTS={"lag": {"days": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22], "n": [0, 0, 0, 20, 22, 15, 25, 26, 27, 30, 15, 16, 19, 27, 24, 27, 26, 21, 31, 22, 20, 0, 0], "n_check": 413, "max": 20, "min": 3}, "qty": {"q": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33], "train": [1139, 1271, 854, 539, 275, 167, 109, 75, 50, 31, 21, 12, 12, 11, 2, 3, 3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "test": [109, 111, 54, 50, 21, 17, 14, 9, 8, 3, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0], "raw_fence": 10.0, "log_fence": 32.0, "raw_flags": 74, "max": 26}, "monthly": {"month": ["2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09"], "orders": [58, 60, 85, 58, 71, 77, 82, 76, 56, 68, 67, 63, 87, 60, 73, 62, 81, 73, 75, 68, 72, 68, 66, 66, 63, 57, 60, 69, 67, 69, 83, 72, 69], "median": 68.0, "trigger": 34.0, "min": 56, "min_month": "2024-09"}, "blank": {"year": [2024, 2025, 2026], "all": [0.0254, 0.0488, 0.069], "mkt": [0.1141, 0.1092, 0.1125], "others": [0.0, 0.0, 0.0], "share": [0.2226, 0.4466, 0.6135], "n": 4578}, "order_value": {"lo": [1.875, 2.0, 2.125, 2.25, 2.375, 2.5, 2.625, 2.75, 2.875, 3.0, 3.125, 3.25, 3.375, 3.5, 3.625, 3.75, 3.875, 4.0, 4.125, 4.25, 4.375, 4.5, 4.625, 4.75, 4.875, 5.0, 5.125, 5.25, 5.375, 5.5, 5.625, 5.75, 5.875], "hi": [2.0, 2.125, 2.25, 2.375, 2.5, 2.625, 2.75, 2.875, 3.0, 3.125, 3.25, 3.375, 3.5, 3.625, 3.75, 3.875, 4.0, 4.125, 4.25, 4.375, 4.5, 4.625, 4.75, 4.875, 5.0, 5.125, 5.25, 5.375, 5.5, 5.625, 5.75, 5.875, 6.0], "train": [1, 3, 5, 27, 24, 44, 58, 70, 103, 105, 151, 212, 234, 247, 266, 244, 177, 129, 97, 49, 24, 8, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], "test": [0, 1, 1, 1, 0, 1, 5, 10, 5, 8, 12, 15, 16, 17, 26, 22, 17, 9, 14, 6, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "median": 3536.85, "raw_fence": 21690.4, "log_fence": 395304.82, "raw_flags": 53, "raw_flags_test": 6, "largest": {"id": "O01919", "value": 65654.12}, "n": 2472, "n_train": 2281}, "flags": [{"rule": "P1/P8", "en": "Line quantity", "th": "จำนวนชิ้นต่อรายการ", "raw": 74, "log": 0}, {"rule": "P9", "en": "Line revenue", "th": "รายได้ต่อรายการ", "raw": 135, "log": 0}, {"rule": "P10", "en": "Order value", "th": "มูลค่าออเดอร์", "raw": 53, "log": 0}, {"rule": "P11", "en": "Units per order", "th": "จำนวนชิ้นต่อออเดอร์", "raw": 41, "log": 0}, {"rule": "P12", "en": "Net revenue per order", "th": "รายได้สุทธิต่อออเดอร์", "raw": 49, "log": 0}, {"rule": "P14", "en": "Orders per customer", "th": "จำนวนออเดอร์ต่อลูกค้า", "raw": 0, "log": 0}, {"rule": "P15", "en": "Spend per customer", "th": "ยอดซื้อต่อลูกค้า", "raw": 6, "log": 0}, {"rule": "P16", "en": "Revenue lost to returns", "th": "รายได้ที่เสียจากการคืน", "raw": 8, "log": 0}]};
+const NS="http://www.w3.org/2000/svg";
+const sv=(tag,a,p,txt)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;if(p)p.appendChild(e);return e;};
+const fmt=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:0});
+const pct=(v,d=1)=>(v*100).toFixed(d)+"%";
+const nice=v=>{const p=10**Math.floor(Math.log10(v)),f=v/p;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;};
+function tip(node,html){
+  const T=document.getElementById("tip");
+  const show=ev=>{T.innerHTML=html;T.style.opacity=1;const r=T.getBoundingClientRect();
+    T.style.left=Math.max(8,Math.min(ev.clientX+14,innerWidth-r.width-8))+"px";T.style.top=Math.max(8,ev.clientY-r.height-12)+"px";};
+  node.addEventListener("mousemove",show);node.addEventListener("mouseleave",()=>T.style.opacity=0);
+}
+function mount(id,H,label){const root=document.getElementById("c-"+id);if(!root)return null;root.innerHTML="";const W=Math.max(260,root.clientWidth);
+  return {W,H,s:sv("svg",{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":label},root)};}
+// A bar with 4px rounded data end on top (vertical) or right (horizontal), square at the baseline.
+function vbar(g,x,y,w,h,fill,round){if(h<=0||w<=0)return;const r=round?Math.min(4,w/2,h):0;
+  sv("path",{d:`M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`,fill},g);}
+function hbar(g,x,y,w,h,fill){if(w<=0)return;const r=Math.min(4,h/2,w);
+  sv("path",{d:`M${x},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x}Z`,fill},g);}
+const scale=raw=>{const step=nice(raw/4);return [Math.ceil(raw/step-1e-9)*step,step];};
+function yaxis(s,m,W,Y,max,f,step){step=step||nice(max/4);for(let v=0;v<=max+1e-9;v+=step){
+  sv("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),class:v?"grid":"base"},s);sv("text",{x:m.l-8,y:Y(v)+4,"text-anchor":"end"},s,f?f(v):fmt(v));}}
+function vref(s,x,y1,y2,cls,label,anchor,dy){sv("line",{x1:x,x2:x,y1:y1-(dy?2:0),y2,class:"ref "+cls},s);
+  sv("text",{x:anchor==="end"?x-4:anchor==="start"?x+4:x,y:y1-6-(dy||0),"text-anchor":anchor||"middle",class:"vl "+cls},s,label);}
+
+// Column chart over categories; series stack bottom-up.
+function cols(id,o){
+  const c=mount(id,o.H||240,o.aria);if(!c)return;const {W,H,s}=c,m={l:44,r:12,t:o.top||30,b:30};
+  const n=o.cats.length,cw=(W-m.l-m.r)/n,tot=o.cats.map((_,i)=>o.series.reduce((a,se)=>a+se.v[i],0));
+  const [max,step]=scale(Math.max(...tot)*1.02),Y=v=>H-m.b-v/max*(H-m.t-m.b),X=i=>m.l+i*cw;
+  yaxis(s,m,W,Y,max,o.yfmt,step);
+  o.cats.forEach((cat,i)=>{let acc=0;o.series.forEach((se,j)=>{const v=se.v[i];if(!v)return;const top=j===o.series.length-1||!o.series.slice(j+1).some(z=>z.v[i]);
+      vbar(s,X(i)+1,Y(acc+v),Math.max(1,cw-2),Y(acc)-Y(acc+v)-(acc?2:0),se.c,top);acc+=v;});
+    if(o.tick(cat,i))sv("text",{x:X(i)+cw/2,y:H-10,"text-anchor":"middle"},s,cat);
+    tip(sv("rect",{x:X(i),y:m.t,width:cw,height:H-m.t-m.b,fill:"transparent"},s),o.tipf(cat,i));});
+  (o.refs||[]).forEach(r=>vref(s,X(r.at)+cw,m.t,H-m.b,r.cls,r.label,r.anchor,r.dy));
+}
+
+// Grouped columns for a few categories (years), with value labels on each bar.
+function groups(id,o){
+  const c=mount(id,220,o.aria);if(!c)return;const {W,H,s}=c,m={l:40,r:8,t:22,b:28};
+  const Y=v=>H-m.b-v/o.max*(H-m.t-m.b),gw=(W-m.l-m.r)/o.cats.length,bw=Math.min(30,(gw-16)/o.series.length-2);
+  for(let v=0;v<=o.max+1e-9;v+=o.step){sv("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),class:v?"grid":"base"},s);sv("text",{x:m.l-6,y:Y(v)+4,"text-anchor":"end"},s,pct(v,0));}
+  o.cats.forEach((cat,i)=>{const x0=m.l+i*gw+(gw-o.series.length*(bw+2))/2;
+    sv("text",{x:m.l+i*gw+gw/2,y:H-8,"text-anchor":"middle"},s,cat);
+    o.series.forEach((se,j)=>{const v=se.v[i],x=x0+j*(bw+2);vbar(s,x,Y(v),bw,Y(0)-Y(v),se.c,true);
+      sv("text",{x:x+bw/2,y:Y(v)-6,"text-anchor":"middle",class:"vl"},s,pct(v,o.dp));
+      tip(sv("rect",{x:x-2,y:m.t,width:bw+4,height:H-m.t-m.b,fill:"transparent"},s),`<b>${cat}, ${se.n}</b><br>${pct(v,1)}`);});});
+}
+
+function drawCharts(){
+  const C=CHARTS;if(!C)return;
+  const lg=C.lag;
+  cols("lag",{H:220,aria:t(L("Columns of returned lines by days from receipt to return","กราฟแท่งจำนวนรายการคืนตามจำนวนวันจากรับถึงคืน")),cats:lg.days,
+    series:[{c:"var(--k-train)",v:lg.n}],tick:d=>d%5===0,tipf:(d,i)=>`<b>${t(L(`${d} days after receipt`,`${d} วันหลังได้รับ`))}</b><br>${fmt(lg.n[i])} ${t(L("lines","รายการ"))}`,
+    refs:[{at:lg.days.indexOf(lg.max),cls:"",label:t(L(`longest: ${lg.max} days`,`นานสุด ${lg.max} วัน`)),anchor:"end"}]});
+  const q=C.qty;
+  cols("qty",{H:250,aria:t(L("Columns of lines by quantity with the raw and log fences","กราฟแท่งจำนวนรายการตามจำนวนชิ้น พร้อมรั้วสเกลดิบและลอการิทึม")),cats:q.q,
+    series:[{c:"var(--k-train)",v:q.train},{c:"var(--k-test)",v:q.test}],tick:v=>v===1||v%5===0,
+    tipf:(v,i)=>`<b>${t(L(`${v} units`,`${v} ชิ้น`))}</b><br>${t(L("Training","ช่วงฝึก"))} ${fmt(q.train[i])}, ${t(L("Q4 test","ชุดทดสอบ Q4"))} ${fmt(q.test[i])}`,
+    refs:[{at:q.q.indexOf(q.raw_fence),cls:"raw",label:t(L(`raw fence ${fmt(q.raw_fence)}: ${q.raw_flags} flagged`,`รั้วสเกลดิบ ${fmt(q.raw_fence)}: ${q.raw_flags} รายการ`)),anchor:"start"},
+          {at:q.q.indexOf(Math.round(q.log_fence)),cls:"log",label:t(L(`log fence ${fmt(q.log_fence)}: 0 flagged`,`รั้วลอการิทึม ${fmt(q.log_fence)}: 0 รายการ`)),anchor:"end",dy:18}],top:50});
+  monthly();
+  const b=C.blank;
+  groups("blank-rate",{aria:t(L("Blank region rate by year","อัตราภูมิภาคว่างรายปี")),cats:b.year,max:.15,step:.05,dp:1,
+    series:[{n:"Marketplace",c:"var(--hi)",v:b.mkt},{n:t(L("All channels","ทุกช่องทาง")),c:"var(--ctx)",v:b.all}]});
+  groups("blank-share",{aria:t(L("Marketplace share of lines by year","สัดส่วนรายการของ Marketplace รายปี")),cats:b.year,max:.8,step:.2,dp:0,
+    series:[{n:t(L("Marketplace share","สัดส่วน Marketplace")),c:"var(--hi)",v:b.share}]});
+  orderValue();flags();
+}
+
+function monthly(){
+  const d=CHARTS.monthly,c=mount("monthly",230,t(L("Line of orders per month with the median and the trigger","กราฟเส้นออเดอร์ต่อเดือน พร้อมค่ามัธยฐานและเกณฑ์เตือน")));if(!c)return;
+  const {W,H,s}=c,m={l:44,r:W<480?86:150,t:20,b:30},n=d.orders.length,[max,step]=scale(Math.max(...d.orders)*1.05);
+  const X=i=>m.l+(i+.5)*(W-m.l-m.r)/n,Y=v=>H-m.b-v/max*(H-m.t-m.b);
+  yaxis(s,m,W,Y,max,null,step);
+  d.month.forEach((mo,i)=>{if(mo.endsWith("-01"))sv("text",{x:X(i),y:H-10,"text-anchor":"start"},s,mo.slice(0,4));});
+  [[d.median,"",t(L(`median ${fmt(d.median)}`,`มัธยฐาน ${fmt(d.median)}`))],[d.trigger,"trig",t(L(`trigger ${fmt(d.trigger)}|(half the median)`,`เกณฑ์เตือน ${fmt(d.trigger)}|(ครึ่งของมัธยฐาน)`))]].forEach(([v,cls,lab])=>{
+    sv("line",{x1:m.l,x2:W-m.r+4,y1:Y(v),y2:Y(v),class:"ref "+cls},s);const tx=sv("text",{x:W-m.r+8,y:Y(v)+4,class:"vl "+cls},s);lab.split("|").forEach((p,k)=>sv("tspan",{x:W-m.r+8,dy:k?14:0},tx,p));});
+  sv("path",{d:d.orders.map((v,i)=>(i?"L":"M")+X(i)+","+Y(v)).join(""),fill:"none",stroke:"var(--k-train)","stroke-width":2,"stroke-linejoin":"round"},s);
+  const lo=d.month.indexOf(d.min_month);
+  sv("circle",{cx:X(lo),cy:Y(d.min),r:4,fill:"var(--k-train)",stroke:"var(--sheet)","stroke-width":2},s);
+  sv("text",{x:X(lo),y:Y(d.min)+18,"text-anchor":"middle",class:"vl"},s,t(L(`lowest ${d.min}`,`ต่ำสุด ${d.min}`)));
+  const dot=sv("circle",{r:4,fill:"var(--k-train)",stroke:"var(--sheet)","stroke-width":2,opacity:0},s);
+  d.month.forEach((mo,i)=>{const r=sv("rect",{x:X(i)-(W-m.l-m.r)/n/2,y:m.t,width:(W-m.l-m.r)/n,height:H-m.t-m.b,fill:"transparent"},s);
+    r.addEventListener("mouseenter",()=>{dot.setAttribute("cx",X(i));dot.setAttribute("cy",Y(d.orders[i]));dot.setAttribute("opacity",1);});
+    r.addEventListener("mouseleave",()=>dot.setAttribute("opacity",0));
+    tip(r,`<b>${mo}</b><br>${d.orders[i]} ${t(L("orders","ออเดอร์"))}`);});
+}
+
+function orderValue(){
+  const d=CHARTS.order_value,c=mount("order_value",300,t(L("Histogram of order value on a log scale with the raw and log fences","ฮิสโทแกรมมูลค่าออเดอร์บนสเกลลอการิทึม พร้อมรั้วสเกลดิบและลอการิทึม")));if(!c)return;
+  const {W,H,s}=c,m={l:44,r:12,t:52,b:30},a=d.lo[0],z=d.hi[d.hi.length-1];
+  const XL=l=>m.l+(l-a)/(z-a)*(W-m.l-m.r),X=v=>XL(Math.log10(v));
+  const [max,step]=scale(Math.max(...d.train.map((v,i)=>v+d.test[i]))*1.02),Y=n=>H-m.b-n/max*(H-m.t-m.b);
+  yaxis(s,m,W,Y,max,null,step);
+  [[100,"100"],[1e3,"1k"],[1e4,"10k"],[1e5,"100k"],[1e6,"1M"]].forEach(([v,l])=>sv("text",{x:X(v),y:H-10,"text-anchor":"middle"},s,l));
+  d.lo.forEach((lo,i)=>{const x=XL(lo)+1,w=XL(d.hi[i])-XL(lo)-2,p=d.train[i],q=d.test[i];
+    vbar(s,x,Y(p),w,Y(0)-Y(p),"var(--k-train)",!q);vbar(s,x,Y(p+q),w,Y(p)-Y(p+q)-(p?2:0),"var(--k-test)",true);
+    tip(sv("rect",{x:XL(lo),y:m.t,width:XL(d.hi[i])-XL(lo),height:H-m.t-m.b,fill:"transparent"},s),
+      `<b>${fmt(10**lo)}–${fmt(10**d.hi[i])} THB</b><br>${t(L("Training","ช่วงฝึก"))} ${p}, ${t(L("Q4 test","ชุดทดสอบ Q4"))} ${q}`);});
+  vref(s,X(d.median),m.t,H-m.b,"",t(L(`median ${fmt(d.median)}`,`มัธยฐาน ${fmt(d.median)}`)),"end");
+  vref(s,X(d.log_fence),m.t,H-m.b,"log",t(L(`log fence ${fmt(d.log_fence)}`,`รั้วลอการิทึม ${fmt(d.log_fence)}`)),"end",18);
+  vref(s,X(d.raw_fence),m.t,H-m.b,"raw",t(L(`raw fence ${fmt(d.raw_fence)}`,`รั้วสเกลดิบ ${fmt(d.raw_fence)}`)),"start");
+  const lx=X(d.largest.value),ly=Y(0)-14;
+  sv("circle",{cx:lx,cy:ly,r:5,fill:"none",stroke:"var(--ink)","stroke-width":2},s);
+  sv("text",{x:lx,y:ly-28,"text-anchor":"middle",class:"vl"},s,d.largest.id);
+  sv("text",{x:lx,y:ly-13,"text-anchor":"middle",class:"vl"},s,fmt(d.largest.value)+" THB");
+}
+
+function flags(){
+  const rows=CHARTS.flags,root=document.getElementById("c-flags");if(!root)return;
+  const W0=Math.max(260,root.clientWidth),rh=34,c=mount("flags",8+rows.length*rh,t(L("Bars of raw-scale flags per rule; log-scale flags are 0","กราฟแท่งจำนวนค่าผิดปกติสเกลดิบต่อกฎ สเกลลอการิทึมเป็น 0")));
+  const {W,s}=c,m={l:Math.min(240,W0*.42),r:96},mx=Math.max(...rows.map(r=>r.raw)),X=v=>m.l+v/mx*(W-m.l-m.r);
+  sv("line",{x1:m.l,x2:m.l,y1:0,y2:rows.length*rh,class:"base"},s);
+  rows.forEach((r,i)=>{const y=i*rh+8,h=rh-16;
+    sv("text",{x:0,y:y+h/2+4,class:"vl"},s,`${r.rule}  ${t(L(r.en,r.th))}`);
+    hbar(s,m.l,y,X(r.raw)-m.l,h,"var(--k-raw)");
+    const tx=sv("text",{x:X(r.raw)+8,y:y+h/2+4},s);sv("tspan",{class:"vl raw"},tx,`${r.raw} ${t(L("raw","ดิบ"))}`);sv("tspan",{class:"vl log",dx:8},tx,`${r.log} ${t(L("log","ลอการิทึม"))}`);
+    tip(sv("rect",{x:0,y:y-8,width:W,height:rh,fill:"transparent"},s),`<b>${r.rule} ${t(L(r.en,r.th))}</b><br>${t(L(`${r.raw} flagged on the raw scale, ${r.log} on the log scale`,`สเกลดิบ ${r.raw}, สเกลลอการิทึม ${r.log}`))}`);});
+}
+
+// Figure: takeaway title, legend, chart mount, source note, and the numbers in an expander.
+const fig=(id,title,legend,note,table,inner)=>`<figure class="fig"><figcaption>${t(title)}</figcaption>${legend.length?`<div class="legend">${legend.map(([c,l])=>`<span><i style="background:var(${c})"></i>${t(l)}</span>`).join("")}</div>`:""}${inner||`<div class="chart" data-chart="${id}" id="c-${id}"></div>`}<p class="fnote">${t(note)}</p>${det(L("Show the numbers","แสดงตัวเลข"),"",table)}</figure>`;
+
+function stageRules(k){
+  const rs=RULES.filter(r=>String(r[3])===k);
+  if(!rs.length)return"";
+  const ok=rs.filter(r=>r[1]==="pass").length;
+  return det(L(`Every rule in this stage (${rs.length})`,`กฎทั้งหมดในขั้นนี้ (${rs.length})`),ok===rs.length?L("all passed","ผ่านทั้งหมด"):(()=>{const W={pass:["passed","ผ่าน"],fix:["fixed","แก้แล้ว"],keep:["broke but valid","ผิดกฎแต่ถูกต้อง"],rep:["report only","รายงานเท่านั้น"],na:["not applicable","ไม่เกี่ยวข้อง"]},c=Object.keys(W).map(s=>[s,rs.filter(r=>r[1]===s).length]).filter(x=>x[1]);return L(c.map(([s,n])=>`${n} ${W[s][0]}`).join(", "),c.map(([s,n])=>`${W[s][1]} ${n}`).join(", "));})(),
+   tbl([L("Code","รหัส"),L("Checks","ตรวจอะไร"),L("Result","ผล")],rs.map(r=>`<tr><td class="code">${r[0]}</td><td>${esc(t(r[2]))}</td><td><span class="chip ${ST[r[1]].c}">${t(ST[r[1]].l)}</span></td></tr>`)));
+}
+
+function render(){
+  document.documentElement.lang=LANG;
+  STAGES=mkStages();
+  const app=document.getElementById("app");app.innerHTML="";
+  const add=h=>app.appendChild(H(h));
+
+  add(`<div class="bar"><nav class="nav"><a href="#dict">${t(L("Data dictionary","พจนานุกรมข้อมูล"))}</a><a href="#codes">${t(L("Reading the codes","วิธีอ่านรหัส"))}</a><a href="#pipeline">${t(L("Stages","ขั้นตอน"))}</a><a href="#results">${t(L("Results","ผลลัพธ์"))}</a></nav><div class="tools"><button class="btn" id="theme">${t(isDark()?L("Light","สว่าง"):L("Dark","มืด"))}</button><div class="seg" role="group" aria-label="Language"><button id="b-en" aria-pressed="${LANG==="en"}">EN</button><button id="b-th" aria-pressed="${LANG==="th"}">ไทย</button></div></div></div>`);
+
+  add(`<header><p class="src">${t(L("DS512/513 final project, Scenario 03: cleaning the data before analysis","โปรเจกต์ DS512/513 สถานการณ์ที่ 03: ทำความสะอาดข้อมูลก่อนวิเคราะห์"))}</p>
+   <h1>${t(L("How the Scenario 03 data was cleaned","วิธีทำความสะอาดข้อมูล Scenario 03"))}</h1>
+   <p class="ctx">${t(L("A data dictionary defines what clean data looks like. Fourteen stages then check it in order, and each stage ends with an exit check that must pass before the next one starts.","พจนานุกรมข้อมูลกำหนดว่าข้อมูลที่สะอาดเป็นอย่างไร จากนั้น 14 ขั้นตอนตรวจตามลำดับ และแต่ละขั้นปิดด้วยด่านตรวจที่ต้องผ่านก่อนเริ่มขั้นถัดไป"))}</p>
+   <p class="figs">${t(L(`<b>5,000</b> raw lines became <b>4,980</b> clean lines. <b>90</b> rules were checked, <b>3</b> problems were fixed, nothing was guessed, and all <b>6</b> reconciliation checks passed. Every value estimated from the data was learned on <span class="ki ki-train">training rows</span>, before the <span class="ki ki-test">Q4 2026 test set</span>.`,`จาก <b>5,000</b> รายการดิบ เหลือ <b>4,980</b> รายการที่สะอาด ตรวจ <b>90</b> กฎ แก้ <b>3</b> ปัญหา ไม่เดาข้อมูล และผ่านการกระทบยอดครบทั้ง <b>6</b> ข้อ ค่าทุกตัวที่ประมาณจากข้อมูลเรียนรู้จาก<span class="ki ki-train">ข้อมูลช่วงฝึก</span> ก่อนถึง<span class="ki ki-test">ชุดทดสอบ Q4 2026</span>`))}</p>
+   <p class="keyline">${t(L(`Colour key, used in every chart and stage: <span class="ki ki-train">Training rows (to 30 Sep 2026)</span><span class="ki ki-test">Q4 2026 test set</span><span class="ki ki-raw">Raw scale</span><span class="ki ki-log">Log scale</span>`,`รหัสสี ใช้ในทุกกราฟและทุกขั้น: <span class="ki ki-train">ข้อมูลช่วงฝึก (ถึง 30 ก.ย. 2026)</span><span class="ki ki-test">ชุดทดสอบ Q4 2026</span><span class="ki ki-raw">สเกลดิบ</span><span class="ki ki-log">สเกลลอการิทึม</span>`))}</p></header>`);
+
+  // 1. dictionary
+  add(`<section id="dict"><div class="sh"><h2>${t(L("The data dictionary","พจนานุกรมข้อมูล"))}</h2></div>
+   <p>${t(L("Before touching the data, the dictionary says what each table holds, what each field may contain, and which rules must hold. Everything below checks against it.","ก่อนแตะข้อมูล พจนานุกรมบอกว่าแต่ละตารางเก็บอะไร แต่ละฟิลด์มีค่าอะไรได้ และกฎใดต้องเป็นจริง ทุกอย่างด้านล่างตรวจเทียบกับพจนานุกรมนี้"))}</p>
+   <h3>${t(L("Four input tables","ตารางนำเข้าสี่ตาราง"))}</h3>
+   ${tbl([L("Table","ตาราง"),L("File","ไฟล์"),L("Rows","แถว"),L("One row is","หนึ่งแถวคือ")],TABLES.map(r=>`<tr><td><b>${t(r[0])}</b></td><td><code>${r[1]}</code></td><td>${r[2]}</td><td>${t(r[3])}</td></tr>`))}
+   <p class="small muted">${t(L("Each customer has any number of orders; each order has one or more lines; each line is one product.","ลูกค้าแต่ละรายมีกี่ออเดอร์ก็ได้ แต่ละออเดอร์มีอย่างน้อยหนึ่งรายการ และแต่ละรายการคือสินค้าหนึ่งชิ้น"))}</p>
+   <h3>${t(L("When a rule breaks, the kind of problem decides what we do","เมื่อกฎถูกละเมิด ประเภทของปัญหาเป็นตัวกำหนดการจัดการ"))}</h3>
+   ${tbl([L("Kind","ประเภท"),L("Meaning","ความหมาย"),L("Action","การจัดการ"),L("Example","ตัวอย่าง")],KINDS.map(k=>`<tr><td><b>${t(k[0])}</b></td><td>${t(k[1])}</td><td>${t(k[2])}</td><td>${t(k[3])}</td></tr>`))}
+   <p class="small muted">${t(L("Rows are never deleted except exact duplicates, and every changed value keeps its original.","ไม่มีการลบแถว ยกเว้นแถวซ้ำทุกคอลัมน์ และทุกค่าที่ถูกแก้จะเก็บค่าเดิมไว้"))}</p>
+   ${det(L("The 16 fields of an order line","16 ฟิลด์ของรายการสั่งซื้อ"),L("type, allowed values, blank allowed?","ชนิด ค่าที่อนุญาต ว่างได้ไหม"),
+     tbl([L("Field","ฟิลด์"),L("Type","ชนิด"),L("Allowed","ค่าที่อนุญาต"),L("Blank?","ว่างได้?")],FIELDS.map(f=>`<tr><td><code>${f[0]}</code></td><td>${t(f[1])}</td><td>${t(f[2])}</td><td>${t(f[3])}</td></tr>`)))}
+   ${det(L("Customer and product fields","ฟิลด์ของลูกค้าและสินค้า"),"",
+     tbl([L("Table","ตาราง"),L("Field","ฟิลด์"),L("Allowed","ค่าที่อนุญาต")],[
+      [L("Customers","ลูกค้า"),"signup_date",L("before 2024-01-01","ก่อน 2024-01-01")],[L("Customers","ลูกค้า"),"region","North, Central, East, South"],[L("Customers","ลูกค้า"),"customer_type","Individual, Business"],[L("Customers","ลูกค้า"),"acquisition_channel","Organic, Advertisement, Referral, Direct"],[L("Products","สินค้า"),"category","Electronics, Home, Office, Outdoor, Accessories"],[L("Products","สินค้า"),"list_price, unit_cost",L("above 0; cost below list price","มากกว่า 0 · ต้นทุนต่ำกว่าราคาตั้ง")]
+     ].map(r=>`<tr><td>${t(r[0])}</td><td><code>${r[1]}</code></td><td>${t(r[2])}</td></tr>`)))}
+   ${det(L("How the fields fit together","ฟิลด์เชื่อมโยงกันอย่างไร"),L("dates, quantities, money","วันที่ จำนวน เงิน"),
+     `<p class="lab">${t(L("Dates must run in this order","วันที่ต้องเรียงตามลำดับนี้"))}</p><pre>signup_date   &lt; 2024-01-01
+2024-01-01    ≤ order_date
+order_date    ≤ receipt_date = order_date + delivery_days
+receipt_date  ≤ return_date
+return_date   ≤ 2027-02-28</pre>
+      <p class="lab">${t(L("Quantities","จำนวน"))}</p><pre>quantity = kept_quantity + returned_quantity
+${t(L("returned_quantity is 0  exactly when  return_date is blank","returned_quantity เป็น 0  ก็ต่อเมื่อ  return_date ว่าง"))}</pre>
+      <p class="lab">${t(L("Money","เงิน"))}</p><pre>${t(L("price after discount","ราคาหลังส่วนลด"))} = unit_price × (1 − discount_pct)
+${t(L("line revenue","รายได้รวม"))}        = quantity × ${t(L("price after discount","ราคาหลังส่วนลด"))}
+${t(L("net revenue","รายได้สุทธิ"))}         = kept_quantity × ${t(L("price after discount","ราคาหลังส่วนลด"))}
+${t(L("gross profit","กำไรขั้นต้น"))}        = kept_quantity × (${t(L("price after discount","ราคาหลังส่วนลด"))} − unit_cost_at_sale)</pre>
+      <p class="small muted">${t(L("These links also make a blank recoverable: if one field always determines another on rows we can see, it may fill a blank one.","ความเชื่อมโยงนี้ทำให้ค่าว่างกู้คืนได้: ถ้าฟิลด์หนึ่งกำหนดอีกฟิลด์ได้เสมอในแถวที่มีค่า ก็ใช้เติมค่าว่างได้"))}</p>`)}
+  </section>`);
+
+  // 2. codes
+  add(`<section id="codes"><div class="sh"><h2>${t(L("Reading the codes","วิธีอ่านรหัส"))}</h2></div>
+   <p>${t(L("Every rule has a short code: a letter for its family, then a number. V17, for example, is rule 17 of the Value family. Codes stay short so the notebook, the log files and this page can point to the same rule.","ทุกกฎมีรหัสสั้น: ตัวอักษรบอกกลุ่ม ตามด้วยตัวเลข เช่น V17 คือกฎข้อ 17 ของกลุ่ม Value รหัสสั้นทำให้ notebook ไฟล์บันทึก และหน้านี้อ้างถึงกฎเดียวกันได้"))}</p>
+   <h3>${t(L("Rule families","กลุ่มของกฎ"))}</h3>
+   ${tbl([L("Letter","อักษร"),L("Family","กลุ่ม"),L("What it checks","ตรวจอะไร"),L("Example","ตัวอย่าง")],FAMS.map(f=>`<tr><td class="code">${f[0]}</td><td><b>${t(f[1])}</b></td><td>${t(f[2])}</td><td>${t(f[3])}</td></tr>`))}
+   <h3>${t(L("Other codes and names on this page","รหัสและชื่ออื่นในหน้านี้"))}</h3>
+   ${tbl([L("Code","รหัส"),L("Meaning","ความหมาย")],OTHER.map(o=>`<tr><td class="code">${esc(t(o[0]))}</td><td>${t(o[1])}</td></tr>`))}
+  </section>`);
+
+  // 3. stages
+  const sec=add(`<section id="pipeline"><div class="sh"><h2>${t(L("The stages","ขั้นตอน"))}</h2></div>
+   <p>${t(L("Stages run in a fixed order because each relies on the ones before. Each stage checks its rules and records the results, then ends with an exit check that stops the notebook if the stage didn't do its job. Highlighted numbers are the stages that found something.","ขั้นตอนเรียงตามลำดับตายตัวเพราะแต่ละขั้นอาศัยขั้นก่อนหน้า แต่ละขั้นตรวจกฎและบันทึกผล แล้วปิดด้วยด่านตรวจที่จะหยุด notebook ถ้าขั้นนั้นทำงานไม่ครบ ตัวเลขที่ไฮไลต์คือขั้นที่พบปัญหา"))}</p>
+   <div class="bar"><div class="map">${STAGES.map(s=>`<a href="#s${s.k}" class="${HIT[s.k]?"hit":""}">${s.k}</a>`).join("")}</div><button class="btn" id="exp">${t(L("Open all details","เปิดรายละเอียดทั้งหมด"))}</button></div>
+  </section>`);
+  STAGES.forEach(s=>sec.appendChild(H(`<article class="stage" id="s${s.k}">
+    <div class="head"><span class="num">${s.k}</span><div><h3>${t(s.t)}</h3><span class="ids">${t(L("Rules","กฎ"))} ${t(s.ids)}</span></div></div>
+    <div><p class="lab">${t(L("Purpose","จุดประสงค์"))}</p><p>${t(s.p)}</p></div>
+    ${s.c?s.c().join(""):""}
+    <div><p class="lab">${t(L("Method","วิธีการ"))}</p><ul>${s.m.map(x=>`<li>${t(x)}</li>`).join("")}</ul></div>
+    ${s.x?`<div class="ex"><p class="lab">${t(s.x.h)}</p>${s.x.b}</div>`:""}
+    <div class="gate"><p class="lab">${t(L("Exit check","ด่านตรวจ"))}</p><p>${t(s.g)}</p><p class="got"><span class="st-ok">✓</span> ${t(s.r)}</p></div>
+    ${stageRules(s.k)}
+   </article>`)));
+
+  // 4. results
+  add(`<section id="results"><div class="sh"><h2>${t(L("Results and proof","ผลลัพธ์และหลักฐาน"))}</h2></div>
+   <p>${t(L("The clean data has 4,980 lines in 2,472 orders from 444 customers. Open any item for the detail.","ข้อมูลที่สะอาดมี 4,980 รายการ ใน 2,472 ออเดอร์ จากลูกค้า 444 ราย เปิดแต่ละหัวข้อเพื่อดูรายละเอียด"))}</p>
+   <div>
+   ${det(L("All 90 rules at a glance","ภาพรวมทั้ง 90 กฎ"),L(`${count("pass")} passed, 3 fixed, 1 valid, ${count("rep")} report only, ${count("na")} not applicable`,`ผ่าน ${count("pass")} · แก้ 3 · ถูกต้อง 1 · รายงาน ${count("rep")} · ไม่เกี่ยว ${count("na")}`),
+     FAMS.filter(f=>RULES.some(r=>r[0][0]===f[0])).map(f=>`<div class="fam"><p class="lab">${f[0]}: ${t(f[1])}</p><div class="cells">${RULES.filter(r=>r[0][0]===f[0]).map(r=>`<span class="cell ${ST[r[1]].c}" title="${esc(t(r[2]))}">${r[0]}</span>`).join("")}</div></div>`).join("")+
+     tbl([L("Colour","สี"),L("Meaning","ความหมาย"),L("Rules","จำนวนกฎ")],["pass","fix","keep","rep","na"].map(s=>`<tr><td><span class="cell ${ST[s].c}">&nbsp;</span></td><td>${t(ST[s].l)}</td><td>${count(s)}</td></tr>`)))}
+   ${det(L("Reconciliation checks","การกระทบยอด"),L("6 of 6 pass","ผ่าน 6 จาก 6"),tbl([L("Code","รหัส"),L("Check","การตรวจ"),L("Result","ผล")],RC.map(r=>`<tr><td class="code">${r[0]}</td><td>${t(r[1])}</td><td>✓ ${t(r[2])}</td></tr>`)))}
+   ${det(L("Cross-check with the exploratory analysis","ตรวจเทียบกับการวิเคราะห์เชิงสำรวจ"),L("revenue matches to the baht","รายได้ตรงกันทุกบาท"),
+     `<p>${t(L("Net revenue from this cleaning matches the analysis page exactly (2025: 4,332,182 baht; 2026: 3,827,400 baht), though the two were built by separate code. The comparison also caught a bug in the analysis script that gave 39 customer-filled lines the wrong region. It's fixed, and no conclusion changed.","รายได้สุทธิจากการทำความสะอาดนี้ตรงกับหน้าการวิเคราะห์ทุกบาท (2025: 4,332,182 บาท · 2026: 3,827,400 บาท) แม้สร้างจากโค้ดคนละชุด การเทียบนี้ยังพบข้อผิดพลาดในสคริปต์วิเคราะห์ที่เติมภูมิภาคผิด 39 รายการ แก้ไขแล้ว และไม่มีข้อสรุปใดเปลี่ยน"))}</p>`)}
+   ${det(L("Estimated from the training period only","ประมาณจากช่วงฝึกเท่านั้น"),L("3 values, all match all rows","3 ค่า ตรงกับทุกแถวทั้งหมด"),
+     `<p>${t(L(`Nothing estimated from the data saw Q4 2026, the test set. Each value was learned on <span class="ki ki-train">training rows</span> and gives the same decision as the all-row value.`,`ไม่มีค่าใดที่ประมาณจากข้อมูลเห็นข้อมูล Q4 2026 ซึ่งเป็นชุดทดสอบ ทุกค่าเรียนรู้จาก<span class="ki ki-train">ข้อมูลช่วงฝึก</span> และให้การตัดสินใจเดียวกับค่าจากทุกแถว`))}</p>`+
+     tbl([L("Value","ค่า"),L("Used for","ใช้ทำอะไร"),L("Training rows","ช่วงฝึก"),L("All rows","ทุกแถว"),L("Same decision?","ตัดสินเหมือนกัน?")],[
+      [L("Outlier fences","รั้วค่าผิดปกติ"),L("flag outliers","ระบุค่าผิดปกติ"),L("0 log-scale flags","0 ค่าบนสเกลลอการิทึม"),L("0 log-scale flags","0 ค่าบนสเกลลอการิทึม")],
+      [L("T5 agreement","ความตรงกันตามกฎ T5"),L("region fill","เติมภูมิภาค"),"100%","100%"],
+      [L("Longest return delay","ระยะคืนนานสุด"),L("C2 return window","กรอบเวลาคืน C2"),L("20 days","20 วัน"),L("20 days","20 วัน")]
+     ].map(r=>`<tr><td><b>${t(r[0])}</b></td><td>${t(r[1])}</td><td>${t(r[2])}</td><td>${t(r[3])}</td><td><span class="st-ok">✓</span> ${t(L("yes","ใช่"))}</td></tr>`)))}
+   ${det(L("Data-quality triggers","เกณฑ์เตือนคุณภาพข้อมูล"),L("2 of 4 tripped","ถูกกระตุ้น 2 จาก 4"),
+     tbl([L("Trigger, fixed in advance","เกณฑ์เตือนที่กำหนดไว้ก่อน"),L("Result","ผล")],[
+      [L("P3: a return lag outside 0–20 days","P3: ระยะคืนนอกช่วง 0–20 วัน"),0,L("lags run 3 to 20 days","ระยะคืน 3 ถึง 20 วัน")],
+      [L("P4: a month below half the median monthly orders (34)","P4: เดือนที่ออเดอร์ต่ำกว่าครึ่งของมัธยฐาน (34)"),0,L("lowest month 56","เดือนต่ำสุด 56")],
+      [L("P5: blank rate more than 2× apart between years","P5: อัตราค่าว่างต่างกันเกิน 2 เท่าระหว่างปี"),1,L("2.5% → 4.9% → 6.9%","2.5% → 4.9% → 6.9%")],
+      [L("P5: blank rate more than 2× apart between channels","P5: อัตราค่าว่างต่างกันเกิน 2 เท่าระหว่างช่องทาง"),1,L("Marketplace 11%, Store and Website 0%","Marketplace 11% ส่วน Store และ Website 0%")]
+     ].map(r=>`<tr><td>${t(r[0])}</td><td>${r[1]?`<span class="st-trip">▲ ${t(L("Tripped","ถูกกระตุ้น"))}</span>`:`<span class="st-ok">✓</span> ${t(L("Not tripped","ไม่ถูกกระตุ้น"))}`}: ${t(r[2])}</td></tr>`))+
+     `<p>${t(L("Blank regions occur only on Marketplace, at a steady 11% a year; the rise across years is Marketplace's growing share (22% → 61% of lines). All 250 were filled in stage 9b; channel mix is a look-item for EDA.","ภูมิภาคว่างเกิดเฉพาะใน Marketplace ที่ราว 11% ทุกปี การเพิ่มขึ้นข้ามปีมาจากสัดส่วนของ Marketplace ที่โตขึ้น (22% → 61% ของรายการ) ทั้ง 250 ค่าเติมแล้วในขั้น 9b ส่วนสัดส่วนช่องทางเป็นประเด็นให้ EDA ตรวจดู"))}</p>`)}
+   ${det(L("Outliers: flagged, checked, kept","ค่าผิดปกติ: ระบุ ตรวจ และเก็บไว้"),L("0 on the log scale, all real","0 บนสเกลลอการิทึม ทั้งหมดเป็นค่าจริง"),
+     fig("flags",L(`Every <span class="ki ki-raw">raw-scale</span> flag disappears on the <span class="ki ki-log">log scale</span>`,`ค่าที่<span class="ki ki-raw">สเกลดิบ</span>ระบุ หายไปทั้งหมดบน<span class="ki ki-log">สเกลลอการิทึม</span>`),[],
+      L("Flags per rule on the raw scale; the log-scale rule flags 0 in every row. P12 counts orders with net revenue above 0; P16 returned orders only; P14 uses the raw scale only.","จำนวนค่าที่ถูกระบุต่อกฎบนสเกลดิบ กฎสเกลลอการิทึมระบุ 0 ทุกแถว P12 นับเฉพาะออเดอร์ที่รายได้สุทธิมากกว่า 0, P16 เฉพาะออเดอร์ที่มีการคืน, P14 ใช้สเกลดิบเท่านั้น"),
+      tbl([L("Rule","กฎ"),L("Level","ระดับ"),L("Field","ฟิลด์"),L("Log-scale flags","สเกลลอการิทึม"),L("Raw flags","สเกลดิบ")],CHARTS.flags.map(r=>`<tr><td class="code">${r.rule}</td><td>${t({"P1/P8":L("line","รายการ"),P9:L("line","รายการ"),P14:L("customer","ลูกค้า"),P15:L("customer","ลูกค้า")}[r.rule]||L("order","ออเดอร์"))}</td><td>${t(L(r.en,r.th))}</td><td>${r.log}</td><td>${r.raw}</td></tr>`)))+
+     `<p>${t(L("Raw flags come from the skew, not from bad rows. On small whole numbers the raw rule even moves with the sample: line quantity goes from 25 to 74 flags when fences use training rows.","ค่าที่สเกลดิบระบุมาจากความเบ้ของข้อมูล ไม่ใช่แถวที่ผิด กับจำนวนเต็มเล็ก ๆ กฎสเกลดิบยังเปลี่ยนตามตัวอย่าง: จำนวนชิ้นต่อรายการเปลี่ยนจาก 25 เป็น 74 ค่า เมื่อรั้วเรียนรู้จากช่วงฝึก"))}</p>`)}
+   ${det(L("Unusual, but kept","ผิดปกติแต่เก็บไว้"),L("5 patterns","5 รูปแบบ"),tbl([L("Pattern","รูปแบบ"),L("Why it stays","เหตุผลที่เก็บไว้")],KEPT.map(k=>`<tr><td><b>${t(k[0])}</b></td><td>${t(k[1])}</td></tr>`)))}
+   ${det(L("Questions the dictionary left open","คำถามที่พจนานุกรมยังไม่ตอบ"),L("8 decided from the data","ตัดสินจากข้อมูล 8 ข้อ"),tbl([L("Code","รหัส"),L("Question","คำถาม"),L("Decision","การตัดสินใจ")],DEC.map(d=>`<tr><td class="code">${d[0]}</td><td>${t(d[1])}</td><td>${t(d[2])}</td></tr>`)))}
+   ${det(L("Files handed to the analysis","ไฟล์ที่ส่งต่อให้การวิเคราะห์"),L("6 files","6 ไฟล์"),tbl([L("File","ไฟล์"),L("Contains","มีอะไร")],OUTS.map(o=>`<tr><td><code>${o[0]}</code></td><td>${t(o[1])}</td></tr>`)))}
+   </div>
+  </section>`);
+
+  add(`<footer>${t(L("To reproduce, run every cell of","ทำซ้ำได้โดยรันทุกเซลล์ของ"))} <code>s03_clean.ipynb</code>. ${t(L("Rules come from","กฎมาจาก"))} <code>DATA_DICTIONARY_DETAILED.md</code> ${t(L("and","และ"))} <code>CLEANING_GUIDE_FULL.md</code>. ${t(L("Next:","ต่อไป:"))} <a href="eda_page.html">Scenario 03 Sales EDA</a></footer>`);
+
+  // Wrap everything between the header and the footer in a main landmark.
+  {const mn=document.createElement("main"),hd=app.querySelector(":scope>header"),ft=app.querySelector(":scope>footer");let n=hd.nextElementSibling;while(n&&n!==ft){const nx=n.nextElementSibling;mn.appendChild(n);n=nx;}app.insertBefore(mn,ft);}
+  document.getElementById("theme").onclick=()=>{document.documentElement.dataset.theme=isDark()?"light":"dark";document.getElementById("theme").textContent=t(isDark()?L("Light","สว่าง"):L("Dark","มืด"));};
+  document.getElementById("b-en").onclick=()=>setLang("en");
+  document.getElementById("b-th").onclick=()=>setLang("th");
+  const exp=document.getElementById("exp");
+  exp.onclick=()=>{const all=[...document.querySelectorAll("details")];const open=!all.every(d=>d.open);all.forEach(d=>d.open=open);exp.textContent=t(open?L("Close all details","ปิดรายละเอียดทั้งหมด"):L("Open all details","เปิดรายละเอียดทั้งหมด"));};
+}
+function setLang(l){LANG=l;try{localStorage.setItem("s03-lang",l)}catch(e){}const y=scrollY;render();drawCharts();scrollTo(0,y);}
+render();drawCharts();
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(drawCharts,150);});
+document.addEventListener("toggle",e=>{if(e.target.open&&e.target.querySelector(".chart"))drawCharts();},true);
+addEventListener("beforeprint",()=>{document.querySelectorAll("details").forEach(d=>d.open=true);drawCharts();});
+}
+</script>
+</body></html>

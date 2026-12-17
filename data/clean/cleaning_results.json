@@ -1,0 +1,275 @@
+{
+  "sources": {
+    "files": {
+      "order_line_2024.csv": 1664,
+      "order_line_2025.csv": 1727,
+      "order_line_2026.csv": 1609
+    },
+    "customers": 450,
+    "products": 100,
+    "reference_copy": true
+  },
+  "stages": [
+    {
+      "stage": 0,
+      "rows": 5000
+    },
+    {
+      "stage": 1,
+      "rows": 5000
+    },
+    {
+      "stage": 2,
+      "rows": 5000
+    },
+    {
+      "stage": 3,
+      "rows": 4980
+    },
+    {
+      "stage": 4,
+      "rows": 4980
+    },
+    {
+      "stage": 5,
+      "rows": 4980
+    },
+    {
+      "stage": 6,
+      "rows": 4980
+    },
+    {
+      "stage": 7,
+      "rows": 4980
+    },
+    {
+      "stage": 8,
+      "rows": 4980
+    },
+    {
+      "stage": 9,
+      "rows": 4980
+    },
+    {
+      "stage": "9b",
+      "rows": 4980
+    },
+    {
+      "stage": 10,
+      "rows": 4980
+    },
+    {
+      "stage": 11,
+      "rows": 4980
+    },
+    {
+      "stage": 12,
+      "rows": 2472
+    }
+  ],
+  "counts": {
+    "raw_lines": 5000,
+    "dropped": 20,
+    "clean_lines": 4980,
+    "orders": 2472,
+    "customers_with_orders": 444
+  },
+  "fixes": {
+    "duplicates": 20,
+    "case": 80,
+    "region": {
+      "blank": 250,
+      "from_order": 205,
+      "from_customer": 45,
+      "still_blank": 0
+    }
+  },
+  "train_end": "2026-09-30",
+  "t5_agreement": 1.0,
+  "t5_agreement_all_rows": 1.0,
+  "t5_cutoff": 0.95,
+  "max_return_lag_days": 20,
+  "max_return_lag_days_all_rows": 20,
+  "c2_same_as_all_rows": true,
+  "t5_fill_decision_same_as_all_rows": true,
+  "triggers": {
+    "P3 a return lag outside 0..MAX_LAG": false,
+    "P4 a month below half the median monthly orders": false,
+    "P5 blank rate differs > 2x between years": true,
+    "P5 blank rate differs > 2x between channels": true
+  },
+  "return_window_incomplete": 0,
+  "rules": {
+    "pass": 64,
+    "report": 16,
+    "n/a": 6,
+    "broken": 4
+  },
+  "reconciliation": {
+    "RC1 raw - dropped = clean rows": true,
+    "RC2 quantity and D1 change only by dropped rows": true,
+    "RC3 recoverable Hard rules show 0": true,
+    "RC4 distinct orders unchanged": true,
+    "RC5 distinct customers and products unchanged": true,
+    "RC6 clean(order_lines.csv) = clean(yearly files)": true
+  },
+  "decisions": {
+    "Q1": {
+      "question": "Is return_date per order or per line?",
+      "evidence": "G8 breaks: 141",
+      "answer": "Per line: some orders have several return dates."
+    },
+    "Q2": {
+      "question": "Can order region differ from the registered region?",
+      "evidence": "T5 agreement 100.00%; G10 breaks: 0",
+      "answer": "No difference seen, so blanks were filled from the customer."
+    },
+    "Q3": {
+      "question": "Can category differ from the catalog beyond case?",
+      "evidence": "T3 ignoring case: 0; G13: 0",
+      "answer": "No: every mismatch was case only."
+    },
+    "Q4": {
+      "question": "Is a price above list a policy or an error?",
+      "evidence": "T6: 2025 Website 1.12x; 2026 Website 1.12x",
+      "answer": "Policy: one channel and period at a fixed ratio, the same for every product (G15)."
+    },
+    "Q5": {
+      "question": "Keep, split or flag orders with some invalid lines?",
+      "evidence": "orders with any flag: 0",
+      "answer": "Keep whole and flag (flag_any); no order needed splitting."
+    },
+    "Q6": {
+      "question": "Is discount an order-level field?",
+      "evidence": "G11 breaks: 0",
+      "answer": "Yes: one discount per order."
+    },
+    "Q7": {
+      "question": "Can sale cost differ from catalog cost?",
+      "evidence": "T4 breaks: 0; G14: 0",
+      "answer": "Not in this data: sale cost always equals catalog cost."
+    },
+    "Q8": {
+      "question": "Are outlier flags errors or real values?",
+      "evidence": "log-scale flags 0; raw flags {'P1': 74, 'P10': 53, 'P11': 41}; raw-flagged orders with an error flag 0; fences from orders up to 2026-09-30",
+      "answer": "Real: no flagged order breaks an error rule and none is extreme on the log scale; keep them. Whether they come from a different buying process is checked in EDA."
+    }
+  },
+  "outliers": {
+    "k_iqr": 3,
+    "rules": [
+      {
+        "rule_id": "P8",
+        "level": "line",
+        "field": "quantity",
+        "scale": "log",
+        "n": 4980,
+        "n_train": 4578,
+        "lower": 0.25,
+        "upper": 32.0,
+        "flags_low": 0,
+        "flags_high": 0,
+        "flags_test": 0,
+        "raw_flags": 74
+      },
+      {
+        "rule_id": "P9",
+        "level": "line",
+        "field": "line_revenue",
+        "scale": "log",
+        "n": 4980,
+        "n_train": 4578,
+        "lower": 6.07,
+        "upper": 375930.58,
+        "flags_low": 0,
+        "flags_high": 0,
+        "flags_test": 0,
+        "raw_flags": 135
+      },
+      {
+        "rule_id": "P10",
+        "level": "order",
+        "field": "order_value",
+        "scale": "log",
+        "n": 2472,
+        "n_train": 2281,
+        "lower": 29.35,
+        "upper": 395304.82,
+        "flags_low": 0,
+        "flags_high": 0,
+        "flags_test": 0,
+        "raw_flags": 53
+      },
+      {
+        "rule_id": "P11",
+        "level": "order",
+        "field": "total_quantity",
+        "scale": "log",
+        "n": 2472,
+        "n_train": 2281,
+        "lower": 0.16,
+        "upper": 151.7,
+        "flags_low": 0,
+        "flags_high": 0,
+        "flags_test": 0,
+        "raw_flags": 41
+      },
+      {
+        "rule_id": "P12",
+        "level": "order",
+        "field": "order_net_revenue (> 0)",
+        "scale": "log",
+        "n": 2418,
+        "n_train": 2233,
+        "lower": 23.68,
+        "upper": 433934.61,
+        "flags_low": 0,
+        "flags_high": 0,
+        "flags_test": 0,
+        "raw_flags": 49
+      },
+      {
+        "rule_id": "P14",
+        "level": "customer",
+        "field": "order_count (training orders)",
+        "scale": "raw",
+        "n": 441,
+        "n_train": 441,
+        "lower": -9.0,
+        "upper": 19.0,
+        "flags_low": 0,
+        "flags_high": 0,
+        "flags_test": 0,
+        "raw_flags": 0
+      },
+      {
+        "rule_id": "P15",
+        "level": "customer",
+        "field": "spend (training orders)",
+        "scale": "log",
+        "n": 441,
+        "n_train": 441,
+        "lower": 219.67,
+        "upper": 1733854.64,
+        "flags_low": 0,
+        "flags_high": 0,
+        "flags_test": 0,
+        "raw_flags": 6
+      },
+      {
+        "rule_id": "P16",
+        "level": "order",
+        "field": "lost_revenue (returned orders)",
+        "scale": "log",
+        "n": 431,
+        "n_train": 367,
+        "lower": 4.43,
+        "upper": 327547.32,
+        "flags_low": 0,
+        "flags_high": 0,
+        "flags_test": 0,
+        "raw_flags": 8
+      }
+    ]
+  }
+}

@@ -1,0 +1,252 @@
+{
+ "robustness_sha": "57871c00b1b0bd7375e1db3269268567cc30ecb44f60a50c074a048edf77d438",
+ "tree": {
+  "years": [
+   2025,
+   2026
+  ],
+  "levels": {
+   "2025": {
+    "customers": 338.0,
+    "orders": 651.0,
+    "gross": 3589916.63,
+    "net": 3426957.87,
+    "orders_per_customer": 1.926,
+    "avg_order": 5514.4649,
+    "kept_share": 0.9546
+   },
+   "2026": {
+    "customers": 327.0,
+    "orders": 609.0,
+    "gross": 3204929.67,
+    "net": 2769023.11,
+    "orders_per_customer": 1.8624,
+    "avg_order": 5262.6103,
+    "kept_share": 0.864
+   }
+  },
+  "total": -657934.7599999998,
+  "branches": {
+   "customers": -102112.84275167473,
+   "orders_per_customer": -103717.49411832009,
+   "avg_order": -144277.20560670804,
+   "kept_share": -307827.21752329724
+  },
+  "within_mix": {
+   "avg_order": {
+    "r0": 5514.464869431644,
+    "r1": 5262.610295566504,
+    "change": -251.85457386514008,
+    "within": -57.206904445230734,
+    "mix": -194.64766941991024,
+    "by_channel": {
+     "Marketplace": {
+      "share0": 0.3886,
+      "share1": 0.6305,
+      "rate0": 4996.4302,
+      "rate1": 4980.6432
+     },
+     "Store": {
+      "share0": 0.2919,
+      "share1": 0.1757,
+      "rate0": 5725.3153,
+      "rate1": 5672.2902
+     },
+     "Website": {
+      "share0": 0.3195,
+      "share1": 0.1938,
+      "rate0": 5951.9706,
+      "rate1": 5808.7086
+     }
+    }
+   },
+   "kept_share": {
+    "r0": 0.9546065335784693,
+    "r1": 0.8639887283392399,
+    "change": -0.09061780523922935,
+    "within": -0.06746039136286978,
+    "mix": -0.0231574138763595,
+    "by_channel": {
+     "Marketplace": {
+      "share0": 0.3521,
+      "share1": 0.5968,
+      "rate0": 0.9373,
+      "rate1": 0.7984
+     },
+     "Store": {
+      "share0": 0.303,
+      "share1": 0.1894,
+      "rate0": 0.9762,
+      "rate1": 0.9569
+     },
+     "Website": {
+      "share0": 0.3449,
+      "share1": 0.2139,
+      "rate0": 0.9533,
+      "rate1": 0.9647
+     }
+    }
+   }
+  }
+ },
+ "smart": {
+  "lever": "Faster Marketplace delivery",
+  "cutoff_days": 8,
+  "loss_rate_slow": 0.2178,
+  "loss_rate_fast": 0.0249,
+  "gap": 0.1929,
+  "mkt_slow_share_2026": 0.9141,
+  "mkt_slow_share_2025": 0.3123,
+  "slow_mkt_share_of_gross": 0.5558,
+  "baseline_net_2026": 3827400.13,
+  "gross_2026": 4371674.47,
+  "full_fix_thb": 468720,
+  "target_thb": 308601,
+  "target_pct_of_net": 8.06,
+  "gate": "F1",
+  "cap_note": "gap uses the 2026 fast-delivery loss rate, so the rise in fast-order returns (F3) is not counted",
+  "check_mean": {
+   "median_order_loss_slow_mkt": 0.0,
+   "mean_order_loss_slow_mkt": 0.216,
+   "top1pct_gross_share": 0.0594
+  },
+  "n_slow_mkt": 351,
+  "scenarios": {
+   "0": 0,
+   "25": 77150,
+   "50": 154300,
+   "75": 231451,
+   "100": 308601
+  }
+ },
+ "features": {
+  "n_rows": 2281,
+  "n_features": 21,
+  "screen_A": {
+   "n": 1163,
+   "features": {
+    "sales_channel": {
+     "blank_share": 0.0,
+     "assoc": 0.2729,
+     "assoc_metric": "cramers_v"
+    },
+    "discount_pct": {
+     "blank_share": 0.0,
+     "skew": 0.25,
+     "assoc": 0.0262,
+     "assoc_metric": "spearman"
+    },
+    "line_count": {
+     "blank_share": 0.0,
+     "skew": -0.02,
+     "assoc": 0.1448,
+     "assoc_metric": "spearman"
+    },
+    "log_units": {
+     "blank_share": 0.0,
+     "skew": -0.01,
+     "assoc": 0.0834,
+     "assoc_metric": "spearman"
+    },
+    "share_accessories": {
+     "blank_share": 0.0,
+     "skew": 1.4,
+     "assoc": 0.0611,
+     "assoc_metric": "spearman"
+    },
+    "share_electronics": {
+     "blank_share": 0.0,
+     "skew": 1.64,
+     "assoc": 0.0289,
+     "assoc_metric": "spearman"
+    },
+    "share_home": {
+     "blank_share": 0.0,
+     "skew": 1.42,
+     "assoc": -0.0047,
+     "assoc_metric": "spearman"
+    },
+    "share_office": {
+     "blank_share": 0.0,
+     "skew": 1.33,
+     "assoc": 0.028,
+     "assoc_metric": "spearman"
+    },
+    "share_outdoor": {
+     "blank_share": 0.0,
+     "skew": 1.37,
+     "assoc": 0.0099,
+     "assoc_metric": "spearman"
+    },
+    "customer_type": {
+     "blank_share": 0.0,
+     "assoc": 0.0318,
+     "assoc_metric": "cramers_v"
+    },
+    "acquisition_channel": {
+     "blank_share": 0.0,
+     "assoc": 0.0446,
+     "assoc_metric": "cramers_v"
+    },
+    "region_at_order": {
+     "blank_share": 0.0,
+     "assoc": 0.0423,
+     "assoc_metric": "cramers_v"
+    },
+    "region_filled": {
+     "blank_share": 0.0,
+     "skew": 2.94,
+     "assoc": 0.1163,
+     "assoc_metric": "spearman"
+    },
+    "tenure_days": {
+     "blank_share": 0.0,
+     "skew": -0.02,
+     "assoc": 0.2577,
+     "assoc_metric": "spearman"
+    },
+    "month": {
+     "blank_share": 0.0,
+     "assoc": 0.1466,
+     "assoc_metric": "cramers_v"
+    },
+    "year": {
+     "blank_share": 0.0,
+     "assoc": 0.2433,
+     "assoc_metric": "cramers_v"
+    },
+    "delivery_days": {
+     "blank_share": 0.0,
+     "skew": 0.51,
+     "assoc": 0.3081,
+     "assoc_metric": "spearman"
+    },
+    "shipped": {
+     "blank_share": 0.0,
+     "skew": -0.99,
+     "assoc": 0.1647,
+     "assoc_metric": "spearman"
+    },
+    "slow": {
+     "blank_share": 0.0,
+     "skew": 1.13,
+     "assoc": 0.3989,
+     "assoc_metric": "spearman"
+    },
+    "prior_orders": {
+     "blank_share": 0.0,
+     "skew": 1.06,
+     "assoc": 0.1399,
+     "assoc_metric": "spearman"
+    },
+    "prior_return_rate": {
+     "blank_share": 0.19,
+     "skew": 2.76,
+     "assoc": 0.0681,
+     "assoc_metric": "spearman"
+    }
+   },
+   "overlap_pairs": []
+  }
+ }
+}

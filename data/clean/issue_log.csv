@@ -1,0 +1,7 @@
+rule_id,table,field,rule,source,strength,kind,rows_affected,orders_affected,treatment,rows_after_cleaning,notes
+V17,lines,region_at_order,V17 unit_cost not blank,DOC,Hard,recoverable,250,231,"filled in Stage 9b from the same order, then from the customer",0,
+K2,lines,all,K2  no exact duplicate rows,INF,Hard,recoverable,20,20,dropped the later copy; kept in dropped_rows.csv,0,
+V10,lines,category_at_sale,V10 category allowed (ignoring case),DOC,Hard,format,80,78,mapped to the allowed spelling; raw value in category_at_sale_raw,0,
+G8,lines,return_date,G8  one return_date per order,INF,Soft,legitimate,141,54,kept: return_date is per line (Q1); order_return_date uses the latest,141,
+G5,lines,region_at_order,G5  one non-blank region per order,INF,Hard,recoverable,205,189,blank region filled from the order; raw value in region_at_order_raw,0,
+T5,lines,region_at_order,T5  region = customer region (non-blank),INF,Soft,recoverable,45,42,blank region filled from the customer; raw value in region_at_order_raw,0,T5 agreement 100.00% >= cutoff 95%

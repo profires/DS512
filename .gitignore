@@ -1,0 +1,12 @@
+.env
+.env.*
+.venv/
+.DS_Store
+~$*
+__pycache__/
+.ipynb_checkpoints/
+archive/
+.deck512/
+eda_outputs/run_log.csv
+eda_outputs/features_prelim.csv
+eda_outputs/features_spec.json

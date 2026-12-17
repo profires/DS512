@@ -1,0 +1,21 @@
+source_file,source_row,audit_id,line_id,order_id,line_number,customer_id,product_id,order_date,sales_channel,quantity,unit_price,discount_pct,unit_cost_at_sale,delivery_days,returned_quantity,return_date,region_at_order,category_at_sale,drop_reason
+order_line_2024.csv,38,37,L00149,O00078,2,C0297,P032,2024-01-09,Store,1,654.0,0.05,363,0,0,,East,Home,K2 exact duplicate
+order_line_2024.csv,50,49,L00186,O00095,1,C0245,P062,2024-01-12,Marketplace,3,1089.0,0.1,537,3,0,,North,Home,K2 exact duplicate
+order_line_2024.csv,512,511,L00593,O00302,3,C0169,P074,2024-04-29,Marketplace,3,675.0,0.2,406,2,0,,East,Outdoor,K2 exact duplicate
+order_line_2024.csv,580,579,L00630,O00324,1,C0078,P058,2024-05-10,Marketplace,2,536.0,0.15,243,2,0,,Central,Office,K2 exact duplicate
+order_line_2024.csv,592,591,L00482,O00247,2,C0010,P069,2024-05-12,Website,3,964.0,0.0,493,3,0,,Central,Outdoor,K2 exact duplicate
+order_line_2024.csv,909,908,L00519,O00264,1,C0415,P003,2024-07-18,Store,2,439.0,0.0,231,0,0,,Central,Office,K2 exact duplicate
+order_line_2024.csv,1025,1024,L00556,O00283,1,C0443,P088,2024-08-05,Store,4,557.0,0.0,225,0,0,,Central,Office,K2 exact duplicate
+order_line_2024.csv,1291,1290,L00001,O00001,1,C0277,P002,2024-10-07,Store,3,983.0,0.0,635,0,0,,North,Home,K2 exact duplicate
+order_line_2024.csv,1302,1301,L00038,O00021,1,C0336,P088,2024-10-10,Website,1,557.0,0.0,225,3,0,,North,Office,K2 exact duplicate
+order_line_2024.csv,1306,1305,L00445,O00225,1,C0253,P062,2024-10-10,Marketplace,2,1089.0,0.2,537,4,2,2024-10-23,Central,Home,K2 exact duplicate
+order_line_2024.csv,1574,1573,L00297,O00147,1,C0354,P075,2024-12-13,Marketplace,1,109.0,0.0,44,6,0,,Central,Accessories,K2 exact duplicate
+order_line_2025.csv,56,1719,L00260,O00129,1,C0226,P024,2025-01-10,Website,3,1310.4,0.0,519,5,0,,South,Outdoor,K2 exact duplicate
+order_line_2025.csv,248,1911,L00112,O00059,2,C0266,P077,2025-02-19,Website,1,712.32,0.0,422,4,0,,South,Home,K2 exact duplicate
+order_line_2025.csv,447,2110,L00334,O00168,2,C0375,P028,2025-04-01,Marketplace,3,293.0,0.05,130,2,0,,Central,Office,K2 exact duplicate
+order_line_2025.csv,515,2178,L00223,O00114,1,C0296,P095,2025-04-16,Website,10,273.28,0.15,107,6,0,,South,Accessories,K2 exact duplicate
+order_line_2025.csv,988,2651,L00704,O00366,1,C0226,P080,2025-07-26,Store,1,253.0,0.0,167,0,0,,South,Accessories,K2 exact duplicate
+order_line_2026.csv,594,3984,L00408,O00204,1,C0042,P083,2026-05-31,Website,3,546.56,0.0,230,5,0,,South,Office,K2 exact duplicate
+order_line_2026.csv,753,4143,L00667,O00344,1,C0393,P077,2026-07-02,Marketplace,2,636.0,0.0,422,7,0,,Central,Home,K2 exact duplicate
+order_line_2026.csv,1515,4905,L00371,O00185,3,C0425,P032,2026-12-09,Store,6,654.0,0.0,363,0,0,,Central,Home,K2 exact duplicate
+order_line_2026.csv,1590,4980,L00075,O00041,2,C0360,P031,2026-12-27,Website,1,1265.6,0.1,613,3,0,,Central,Electronics,K2 exact duplicate

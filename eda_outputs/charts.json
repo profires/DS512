@@ -1,0 +1,1281 @@
+{
+ "migration": {
+  "A": {
+   "moved": {
+    "n": 45,
+    "2025": {
+     "gross": 464108.28,
+     "net": 453541.15,
+     "orders": 84,
+     "returned": 4
+    },
+    "2026": {
+     "gross": 613269.74,
+     "net": 512619.39,
+     "orders": 101,
+     "returned": 37
+    }
+   },
+   "stayed": {
+    "n": 38,
+    "2025": {
+     "gross": 411523.4,
+     "net": 382388.05,
+     "orders": 79,
+     "returned": 10
+    },
+    "2026": {
+     "gross": 401462.73,
+     "net": 320166.38,
+     "orders": 83,
+     "returned": 23
+    }
+   },
+   "other": {
+    "n": 41,
+    "2025": {
+     "gross": 447626.01,
+     "net": 438352.23,
+     "orders": 87,
+     "returned": 7
+    },
+    "2026": {
+     "gross": 375230.82,
+     "net": 357048.24,
+     "orders": 68,
+     "returned": 11
+    }
+   }
+  },
+  "B": {
+   "moved": {
+    "n": 45,
+    "2025": {
+     "gross": 548426.94,
+     "net": 517291.91,
+     "orders": 98,
+     "returned": 9
+    },
+    "2026": {
+     "gross": 411693.5,
+     "net": 364424.56,
+     "orders": 77,
+     "returned": 23
+    }
+   },
+   "stayed": {
+    "n": 38,
+    "2025": {
+     "gross": 321678.99,
+     "net": 300976.04,
+     "orders": 72,
+     "returned": 14
+    },
+    "2026": {
+     "gross": 459041.09,
+     "net": 403172.08,
+     "orders": 84,
+     "returned": 26
+    }
+   },
+   "other": {
+    "n": 47,
+    "2025": {
+     "gross": 562439.01,
+     "net": 527783.51,
+     "orders": 91,
+     "returned": 13
+    },
+    "2026": {
+     "gross": 448427.35,
+     "net": 411970.1,
+     "orders": 77,
+     "returned": 15
+    }
+   }
+  },
+  "AB": {
+   "moved": {
+    "n": 90,
+    "2025": {
+     "gross": 1012535.22,
+     "net": 970833.06,
+     "orders": 182,
+     "returned": 13
+    },
+    "2026": {
+     "gross": 1024963.24,
+     "net": 877043.95,
+     "orders": 178,
+     "returned": 60
+    }
+   },
+   "stayed": {
+    "n": 76,
+    "2025": {
+     "gross": 733202.39,
+     "net": 683364.09,
+     "orders": 151,
+     "returned": 24
+    },
+    "2026": {
+     "gross": 860503.82,
+     "net": 723338.46,
+     "orders": 167,
+     "returned": 49
+    }
+   },
+   "other": {
+    "n": 88,
+    "2025": {
+     "gross": 1010065.02,
+     "net": 966135.74,
+     "orders": 178,
+     "returned": 20
+    },
+    "2026": {
+     "gross": 823658.17,
+     "net": 769018.34,
+     "orders": 145,
+     "returned": 26
+    }
+   }
+  }
+ },
+ "migration_sensitivity": {
+  "n": 89,
+  "2025": {
+   "gross": 989811.49,
+   "net": 951954.73,
+   "orders": 180,
+   "returned": 12
+  },
+  "2026": {
+   "gross": 983512.55,
+   "net": 835593.26,
+   "orders": 174,
+   "returned": 60
+  }
+ },
+ "trigger": [
+  {
+   "year": 2024,
+   "net": 4129584,
+   "margin": 0.4078
+  },
+  {
+   "year": 2025,
+   "net": 4332182,
+   "margin": 0.4293
+  },
+  {
+   "year": 2026,
+   "net": 3827400,
+   "margin": 0.4192
+  }
+ ],
+ "splits": [
+  {
+   "set": "A",
+   "orders": 1163,
+   "customers": 220
+  },
+  {
+   "set": "B",
+   "orders": 1118,
+   "customers": 221
+  },
+  {
+   "set": "test",
+   "orders": 191,
+   "customers": 148
+  }
+ ],
+ "delivery": [
+  {
+   "channel": "Marketplace",
+   "year": 2024,
+   "median": 3.5,
+   "mean": 3.45,
+   "n": 64
+  },
+  {
+   "channel": "Marketplace",
+   "year": 2025,
+   "median": 4.0,
+   "mean": 5.56,
+   "n": 122
+  },
+  {
+   "channel": "Marketplace",
+   "year": 2026,
+   "median": 9.0,
+   "mean": 9.46,
+   "n": 210
+  },
+  {
+   "channel": "Website",
+   "year": 2024,
+   "median": 3.0,
+   "mean": 3.5,
+   "n": 123
+  },
+  {
+   "channel": "Website",
+   "year": 2025,
+   "median": 3.0,
+   "mean": 3.66,
+   "n": 109
+  },
+  {
+   "channel": "Website",
+   "year": 2026,
+   "median": 4.0,
+   "mean": 3.94,
+   "n": 54
+  }
+ ],
+ "return_year": [
+  {
+   "year": 2024,
+   "return_rate": 0.0588,
+   "n": 306,
+   "last_month": 9
+  },
+  {
+   "year": 2025,
+   "return_rate": 0.1094,
+   "n": 320,
+   "last_month": 9
+  },
+  {
+   "year": 2026,
+   "return_rate": 0.2835,
+   "n": 321,
+   "last_month": 9
+  }
+ ],
+ "channel_quarter": [
+  {
+   "quarter": "2024Q1",
+   "Marketplace": 47977.5,
+   "Store": 167839.3,
+   "Website": 230306.05
+  },
+  {
+   "quarter": "2024Q2",
+   "Marketplace": 171259.45,
+   "Store": 216791.95,
+   "Website": 200187.85
+  },
+  {
+   "quarter": "2024Q3",
+   "Marketplace": 122625.95,
+   "Store": 227658.25,
+   "Website": 206084.05
+  },
+  {
+   "quarter": "2024Q4",
+   "Marketplace": 162296.7,
+   "Store": 173992.0,
+   "Website": 203661.0
+  },
+  {
+   "quarter": "2025Q1",
+   "Marketplace": 130445.1,
+   "Store": 202942.05,
+   "Website": 253146.9
+  },
+  {
+   "quarter": "2025Q2",
+   "Marketplace": 225401.1,
+   "Store": 124142.9,
+   "Website": 147176.5
+  },
+  {
+   "quarter": "2025Q3",
+   "Marketplace": 197867.95,
+   "Store": 193809.05,
+   "Website": 191770.82
+  },
+  {
+   "quarter": "2025Q4",
+   "Marketplace": 256074.5,
+   "Store": 154807.85,
+   "Website": 97207.64
+  },
+  {
+   "quarter": "2026Q1",
+   "Marketplace": 210340.85,
+   "Store": 105552.95,
+   "Website": 115395.51
+  },
+  {
+   "quarter": "2026Q2",
+   "Marketplace": 282365.2,
+   "Store": 51866.6,
+   "Website": 114304.01
+  },
+  {
+   "quarter": "2026Q3",
+   "Marketplace": 329755.75,
+   "Store": 142220.65,
+   "Website": 65820.88
+  }
+ ],
+ "gross_quarter": [
+  {
+   "quarter": "2024Q1",
+   "Marketplace": 48946.5,
+   "Store": 173489.3,
+   "Website": 231543.05
+  },
+  {
+   "quarter": "2024Q2",
+   "Marketplace": 171259.45,
+   "Store": 217727.95,
+   "Website": 204782.35
+  },
+  {
+   "quarter": "2024Q3",
+   "Marketplace": 129485.3,
+   "Store": 231494.1,
+   "Website": 206244.7
+  },
+  {
+   "quarter": "2024Q4",
+   "Marketplace": 168767.25,
+   "Store": 173992.0,
+   "Website": 205990.6
+  },
+  {
+   "quarter": "2025Q1",
+   "Marketplace": 134104.5,
+   "Store": 204473.05,
+   "Website": 266771.08
+  },
+  {
+   "quarter": "2025Q2",
+   "Marketplace": 234205.95,
+   "Store": 129217.5,
+   "Website": 152114.52
+  },
+  {
+   "quarter": "2025Q3",
+   "Marketplace": 213802.3,
+   "Store": 196656.05,
+   "Website": 204593.97
+  },
+  {
+   "quarter": "2025Q4",
+   "Marketplace": 302758.1,
+   "Store": 168143.05,
+   "Website": 99894.13
+  },
+  {
+   "quarter": "2026Q1",
+   "Marketplace": 268745.05,
+   "Store": 107842.95,
+   "Website": 121951.26
+  },
+  {
+   "quarter": "2026Q2",
+   "Marketplace": 372948.5,
+   "Store": 51866.6,
+   "Website": 115817.02
+  },
+  {
+   "quarter": "2026Q3",
+   "Marketplace": 415473.1,
+   "Store": 142220.65,
+   "Website": 71151.63
+  }
+ ],
+ "dist": {
+  "order_net_revenue": {
+   "n": 1163,
+   "mean": 4920.98,
+   "median": 3229.2,
+   "skew": 2.5226,
+   "normal_p": 5.43118644378071e-143,
+   "top5_share": 0.2204,
+   "discrete": false,
+   "edges": [
+    0.0,
+    1118.25,
+    2236.5,
+    3354.75,
+    4473.0,
+    5591.25,
+    6709.5,
+    7827.75,
+    8946.0,
+    10064.25,
+    11182.5,
+    12300.75,
+    13419.0,
+    14537.25,
+    15655.5,
+    16773.75,
+    17892.0,
+    19010.25,
+    20128.5,
+    21246.75,
+    22365.0,
+    23483.25,
+    24601.5,
+    25719.75,
+    26838.0,
+    27956.25,
+    29074.5,
+    30192.75,
+    31311.0,
+    32429.25,
+    33547.5,
+    34665.75,
+    35784.0,
+    36902.25,
+    38020.5,
+    39138.75,
+    40257.0,
+    41375.25,
+    42493.5,
+    43611.75,
+    44730.0
+   ],
+   "counts": [
+    231,
+    185,
+    185,
+    106,
+    107,
+    76,
+    55,
+    45,
+    36,
+    23,
+    18,
+    12,
+    11,
+    17,
+    11,
+    7,
+    4,
+    6,
+    6,
+    5,
+    1,
+    2,
+    2,
+    0,
+    2,
+    2,
+    0,
+    3,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "units": {
+   "n": 1163,
+   "mean": 6.17,
+   "median": 5.0,
+   "skew": 2.1518,
+   "normal_p": 1.857376200282024e-117,
+   "top5_share": 0.1826,
+   "discrete": true,
+   "edges": [
+    0.5,
+    1.5,
+    2.5,
+    3.5,
+    4.5,
+    5.5,
+    6.5,
+    7.5,
+    8.5,
+    9.5,
+    10.5,
+    11.5,
+    12.5,
+    13.5,
+    14.5,
+    15.5,
+    16.5,
+    17.5,
+    18.5,
+    19.5,
+    20.5,
+    21.5,
+    22.5,
+    23.5,
+    24.5,
+    25.5,
+    26.5,
+    27.5,
+    28.5,
+    29.5,
+    30.5,
+    31.5,
+    32.5,
+    33.5,
+    34.5,
+    35.5,
+    36.5
+   ],
+   "counts": [
+    86,
+    162,
+    179,
+    144,
+    118,
+    99,
+    59,
+    56,
+    38,
+    43,
+    34,
+    33,
+    21,
+    18,
+    14,
+    7,
+    5,
+    2,
+    6,
+    7,
+    3,
+    4,
+    2,
+    4,
+    6,
+    2,
+    2,
+    1,
+    0,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "gp_per_unit": {
+   "n": 1163,
+   "mean": 345.28,
+   "median": 302.08,
+   "skew": 1.2539,
+   "normal_p": 3.0988589254633268e-55,
+   "top5_share": 0.1473,
+   "discrete": false,
+   "edges": [
+    0.0,
+    35.9,
+    71.8,
+    107.7,
+    143.6,
+    179.5,
+    215.4,
+    251.3,
+    287.2,
+    323.1,
+    359.0,
+    394.9,
+    430.8,
+    466.7,
+    502.6,
+    538.5,
+    574.4,
+    610.3,
+    646.2,
+    682.1,
+    718.0,
+    753.9,
+    789.8,
+    825.7,
+    861.6,
+    897.5,
+    933.4,
+    969.3,
+    1005.2,
+    1041.1,
+    1077.0,
+    1112.9,
+    1148.8,
+    1184.7,
+    1220.6,
+    1256.5,
+    1292.4,
+    1328.3,
+    1364.2,
+    1400.1,
+    1436.0
+   ],
+   "counts": [
+    34,
+    48,
+    83,
+    80,
+    86,
+    83,
+    81,
+    70,
+    64,
+    75,
+    66,
+    55,
+    45,
+    37,
+    33,
+    38,
+    27,
+    26,
+    21,
+    22,
+    11,
+    10,
+    12,
+    13,
+    3,
+    6,
+    2,
+    6,
+    1,
+    5,
+    4,
+    4,
+    1,
+    2,
+    3,
+    1,
+    0,
+    1,
+    0,
+    4
+   ]
+  },
+  "delivery_days_shipped": {
+   "n": 840,
+   "mean": 5.83,
+   "median": 5.0,
+   "skew": 0.3717,
+   "normal_p": 5.2227897700478704e-139,
+   "top5_share": 0.1001,
+   "discrete": true,
+   "edges": [
+    0.5,
+    1.5,
+    2.5,
+    3.5,
+    4.5,
+    5.5,
+    6.5,
+    7.5,
+    8.5,
+    9.5,
+    10.5,
+    11.5,
+    12.5,
+    13.5,
+    14.5
+   ],
+   "counts": [
+    32,
+    91,
+    142,
+    129,
+    79,
+    37,
+    34,
+    47,
+    88,
+    81,
+    58,
+    17,
+    4,
+    1
+   ]
+  },
+  "orders_per_customer": {
+   "n": 220,
+   "mean": 5.29,
+   "median": 5.0,
+   "skew": 0.7566,
+   "normal_p": 5.6048244278966984e-05,
+   "top5_share": 0.1144,
+   "discrete": true,
+   "edges": [
+    0.5,
+    1.5,
+    2.5,
+    3.5,
+    4.5,
+    5.5,
+    6.5,
+    7.5,
+    8.5,
+    9.5,
+    10.5,
+    11.5,
+    12.5,
+    13.5,
+    14.5,
+    15.5
+   ],
+   "counts": [
+    13,
+    17,
+    32,
+    41,
+    29,
+    23,
+    19,
+    13,
+    17,
+    6,
+    3,
+    4,
+    1,
+    1,
+    1
+   ]
+  }
+ },
+ "mean_vs_rank": {
+  "discount_units": {
+   "pearson": 0.2655,
+   "spearman": 0.2878
+  },
+  "discount_gp_unit": {
+   "pearson": -0.2592,
+   "spearman": -0.2447
+  },
+  "value_by_channel": {
+   "anova_p": 0.139544559515407,
+   "kruskal_p": 0.07717422174738789
+  }
+ },
+ "tree": {
+  "start": 1666702,
+  "end": 1417622,
+  "steps": [
+   [
+    "customers",
+    28236
+   ],
+   [
+    "orders_per_customer",
+    -23434
+   ],
+   [
+    "avg_order",
+    -66220
+   ],
+   [
+    "kept_share",
+    -187662
+   ]
+  ],
+  "within_mix": {
+   "avg_order": {
+    "change": -228.4952,
+    "within": -14.6172,
+    "mix": -213.878
+   },
+   "kept_share": {
+    "change": -0.1102,
+    "within": -0.0796,
+    "mix": -0.0307
+   }
+  }
+ },
+ "ret_day": {
+  "days": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "11",
+   "12+"
+  ],
+  "A": {
+   "rate": [
+    0.0938,
+    0.0879,
+    0.0704,
+    0.1085,
+    0.0759,
+    0.027,
+    0.0588,
+    0.4468,
+    0.3977,
+    0.4691,
+    0.3276,
+    0.3636
+   ],
+   "n": [
+    32,
+    91,
+    142,
+    129,
+    79,
+    37,
+    34,
+    47,
+    88,
+    81,
+    58,
+    22
+   ]
+  },
+  "B": {
+   "rate": [
+    0.0645,
+    0.0435,
+    0.1181,
+    0.0833,
+    0.058,
+    0.1163,
+    0.0435,
+    0.4615,
+    0.3731,
+    0.4576,
+    0.4151,
+    0.3158
+   ],
+   "n": [
+    31,
+    92,
+    144,
+    120,
+    69,
+    43,
+    23,
+    52,
+    67,
+    59,
+    53,
+    19
+   ]
+  }
+ },
+ "ret_channel": {
+  "A": {
+   "Marketplace": 0.2735,
+   "Store": 0.0619,
+   "Website": 0.0826
+  },
+  "B": {
+   "Marketplace": 0.2707,
+   "Store": 0.1012,
+   "Website": 0.08
+  }
+ },
+ "marketplace_returns": {
+  "2025": {
+   "orders": 253,
+   "returned": 46
+  },
+  "2026": {
+   "orders": 384,
+   "returned": 144
+  }
+ },
+ "slow_share": {
+  "A": {
+   "2024": 0.0,
+   "2025": 0.3115,
+   "2026": 0.9333
+  },
+  "B": {
+   "2024": 0.0,
+   "2025": 0.313,
+   "2026": 0.8908
+  }
+ },
+ "fast_returns": {
+  "A": {
+   "2024": 0.0535,
+   "2025": 0.0829,
+   "2026": 0.1212
+  },
+  "B": {
+   "2024": 0.0843,
+   "2025": 0.0741,
+   "2026": 0.0964
+  }
+ },
+ "units_disc": {
+  "A": {
+   "0.0": 4.6536,
+   "0.05": 5.4503,
+   "0.1": 6.3422,
+   "0.15": 7.456,
+   "0.2": 8.2548
+  },
+  "B": {
+   "0.0": 4.5762,
+   "0.05": 5.6229,
+   "0.1": 6.9011,
+   "0.15": 6.4783,
+   "0.2": 7.4368
+  }
+ },
+ "gp_unit": {
+  "A": {
+   "0.0": 420.81,
+   "0.05": 370.89,
+   "0.1": 346.38,
+   "0.15": 284.87,
+   "0.2": 250.37
+  },
+  "B": {
+   "0.0": 419.42,
+   "0.05": 418.15,
+   "0.1": 333.79,
+   "0.15": 312.48,
+   "0.2": 260.37
+  },
+  "per_order": {
+   "A": {
+    "0.0": 1958.3164,
+    "0.05": 2021.4505,
+    "0.1": 2196.8138,
+    "0.15": 2123.9719,
+    "0.2": 2066.7959
+   },
+   "B": {
+    "0.0": 1919.3491,
+    "0.05": 2351.2134,
+    "0.1": 2303.5115,
+    "0.15": 2024.3358,
+    "0.2": 1936.2964
+   }
+  }
+ },
+ "switch": {
+  "A": {
+   "Marketplace": {
+    "Marketplace": 0.7451,
+    "Store": 0.1373,
+    "Website": 0.1176,
+    "n": 51
+   },
+   "Store": {
+    "Marketplace": 0.6364,
+    "Store": 0.1515,
+    "Website": 0.2121,
+    "n": 33
+   },
+   "Website": {
+    "Marketplace": 0.6,
+    "Store": 0.225,
+    "Website": 0.175,
+    "n": 40
+   }
+  },
+  "B": {
+   "Marketplace": {
+    "Marketplace": 0.7037,
+    "Store": 0.1296,
+    "Website": 0.1667,
+    "n": 54
+   },
+   "Store": {
+    "Marketplace": 0.6667,
+    "Store": 0.1282,
+    "Website": 0.2051,
+    "n": 39
+   },
+   "Website": {
+    "Marketplace": 0.5135,
+    "Store": 0.2162,
+    "Website": 0.2703,
+    "n": 37
+   }
+  },
+  "shifts": {
+   "A": {
+    "Marketplace": 25.81,
+    "Store": -9.68,
+    "Website": -16.13
+   },
+   "B": {
+    "Marketplace": 22.31,
+    "Store": -14.62,
+    "Website": -7.69
+   }
+  }
+ },
+ "value_channel": {
+  "A": {
+   "Marketplace": 3240.0,
+   "Store": 3610.8,
+   "Website": 3780.4
+  },
+  "B": {
+   "Marketplace": 3420.0,
+   "Store": 3505.9,
+   "Website": 3809.12
+  }
+ },
+ "acq": {
+  "A": {
+   "Advertisement": 4.7241,
+   "Direct": 4.9831,
+   "Organic": 5.8,
+   "Referral": 5.7586
+  },
+  "B": {
+   "Advertisement": 5.3803,
+   "Direct": 4.8649,
+   "Organic": 5.2182,
+   "Referral": 4.6379
+  }
+ },
+ "q_category": {
+  "A": {
+   "Accessories": 0.0866,
+   "Electronics": 0.1189,
+   "Home": 0.0835,
+   "Office": 0.0852,
+   "Outdoor": 0.0816
+  },
+  "B": {
+   "Accessories": 0.0951,
+   "Electronics": 0.1049,
+   "Home": 0.0792,
+   "Office": 0.0835,
+   "Outdoor": 0.0899
+  }
+ },
+ "smart": {
+  "AB": {
+   "2024": 0.0,
+   "2025": 0.3123,
+   "2026": 0.9141
+  },
+  "target": 0.3123,
+  "loss_fast": 0.0249,
+  "loss_slow": 0.2178
+ },
+ "features": [
+  {
+   "name": "slow",
+   "assoc": 0.3989,
+   "metric": "spearman"
+  },
+  {
+   "name": "delivery_days",
+   "assoc": 0.3081,
+   "metric": "spearman"
+  },
+  {
+   "name": "sales_channel",
+   "assoc": 0.2729,
+   "metric": "cramers_v"
+  },
+  {
+   "name": "tenure_days",
+   "assoc": 0.2577,
+   "metric": "spearman"
+  },
+  {
+   "name": "year",
+   "assoc": 0.2433,
+   "metric": "cramers_v"
+  },
+  {
+   "name": "shipped",
+   "assoc": 0.1647,
+   "metric": "spearman"
+  },
+  {
+   "name": "month",
+   "assoc": 0.1466,
+   "metric": "cramers_v"
+  },
+  {
+   "name": "line_count",
+   "assoc": 0.1448,
+   "metric": "spearman"
+  },
+  {
+   "name": "prior_orders",
+   "assoc": 0.1399,
+   "metric": "spearman"
+  },
+  {
+   "name": "region_filled",
+   "assoc": 0.1163,
+   "metric": "spearman"
+  },
+  {
+   "name": "log_units",
+   "assoc": 0.0834,
+   "metric": "spearman"
+  },
+  {
+   "name": "prior_return_rate",
+   "assoc": 0.0681,
+   "metric": "spearman"
+  },
+  {
+   "name": "share_accessories",
+   "assoc": 0.0611,
+   "metric": "spearman"
+  },
+  {
+   "name": "acquisition_channel",
+   "assoc": 0.0446,
+   "metric": "cramers_v"
+  },
+  {
+   "name": "region_at_order",
+   "assoc": 0.0423,
+   "metric": "cramers_v"
+  },
+  {
+   "name": "customer_type",
+   "assoc": 0.0318,
+   "metric": "cramers_v"
+  },
+  {
+   "name": "share_electronics",
+   "assoc": 0.0289,
+   "metric": "spearman"
+  },
+  {
+   "name": "share_office",
+   "assoc": 0.028,
+   "metric": "spearman"
+  },
+  {
+   "name": "discount_pct",
+   "assoc": 0.0262,
+   "metric": "spearman"
+  },
+  {
+   "name": "share_outdoor",
+   "assoc": 0.0099,
+   "metric": "spearman"
+  },
+  {
+   "name": "share_home",
+   "assoc": -0.0047,
+   "metric": "spearman"
+  }
+ ],
+ "plan": [
+  {
+   "name": "Analysis",
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "Pre-EDA SMART and EDA (done)",
+     "start": "2026-12-01",
+     "end": "2026-12-31",
+     "done": true,
+     "milestone": false
+    },
+    {
+     "id": "a2",
+     "name": "Diagnose delay sources",
+     "start": "2027-01-01",
+     "end": "2027-03-31",
+     "done": false,
+     "milestone": false
+    }
+   ]
+  },
+  {
+   "name": "Pilot",
+   "tasks": [
+    {
+     "id": "p1",
+     "name": "Pilot vs control",
+     "start": "2027-02-15",
+     "end": "2027-06-30",
+     "done": false,
+     "milestone": false
+    },
+    {
+     "id": "m1",
+     "name": "Go or no-go review",
+     "start": "2027-06-30",
+     "end": "2027-06-30",
+     "done": false,
+     "milestone": true
+    }
+   ]
+  },
+  {
+   "name": "Roll out",
+   "tasks": [
+    {
+     "id": "r1",
+     "name": "Seller SLA and carrier changes",
+     "start": "2027-07-01",
+     "end": "2027-12-31",
+     "done": false,
+     "milestone": false
+    },
+    {
+     "id": "r2",
+     "name": "Delivery date at checkout",
+     "start": "2027-07-01",
+     "end": "2027-09-30",
+     "done": false,
+     "milestone": false
+    },
+    {
+     "id": "r3",
+     "name": "DS514 return-risk follow-up",
+     "start": "2027-09-01",
+     "end": "2027-12-31",
+     "done": false,
+     "milestone": false
+    }
+   ]
+  },
+  {
+   "name": "Monitor",
+   "tasks": [
+    {
+     "id": "k1",
+     "name": "Monthly delivery and return metrics",
+     "start": "2027-01-01",
+     "end": "2027-12-31",
+     "done": false,
+     "milestone": false
+    },
+    {
+     "id": "m2",
+     "name": "Target check (8+ day share ≤ 31.2%)",
+     "start": "2027-12-31",
+     "end": "2027-12-31",
+     "done": false,
+     "milestone": true
+    }
+   ]
+  }
+ ]
+}
