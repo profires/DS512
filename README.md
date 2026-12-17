@@ -1,8 +1,8 @@
 # DS512/513 · Scenario 03 · ทำไมรายได้สุทธิของร้านลดลงในปี 2026
 
-[ดาวน์โหลด PowerPoint](presentation/DS512-513-EDA.pptx) · [ดู EDA ฉบับเต็ม](eda_page.html) · [ดูขั้นตอน Data Cleaning](cleaning_page.html)
+[เปิดรายงานบน GitHub Pages](https://profires.github.io/DS512/) · [Data Cleaning](https://profires.github.io/DS512/cleaning_page.html) · [EDA](https://profires.github.io/DS512/eda_page.html) · [ดาวน์โหลด PowerPoint](presentation/DS512-513-EDA.pptx)
 
-หากอ่านบน GitHub ให้ดูกราฟในบทความนี้ได้เลย หากต้องการดูกราฟแบบโต้ตอบ ให้ดาวน์โหลดโครงการแล้วเปิด eda_page.html หรือ cleaning_page.html ในเบราว์เซอร์
+เปิดรายงานในเบราว์เซอร์เพื่อดูกราฟแบบโต้ตอบ เลือกอ่านได้ทั้งภาษาไทยและภาษาอังกฤษ
 
 ## 1. บทนำ
 
@@ -233,7 +233,7 @@ Return rate คือสัดส่วนออเดอร์ที่มี�
 
 คำนวณกำไรต่อออเดอร์จากกำไรขั้นต้น หักเฉพาะค่าส่งและค่าจัดการคืนที่ยังไม่ได้บันทึกเป็นต้นทุน หารด้วยจำนวนออเดอร์ทั้งหมดในแต่ละกลุ่ม หาก Gross margin ต่ำกว่า 41.9% ให้หยุดขยายผลและทบทวนต้นทุน
 
-[ดูรายละเอียด SMART และแผนทดลอง](eda_page.html#pilot)
+[ดูรายละเอียด SMART และแผนทดลอง](https://profires.github.io/DS512/eda_page.html#pilot)
 
 ## วิธีตรวจผลซ้ำ
 
