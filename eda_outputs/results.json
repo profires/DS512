@@ -1,8 +1,8 @@
 {
  "questions_sha": "c3b9cf713e353506ff0270fabd49f11acb50e03029a82a12e959c915873e3a23",
- "followups_sha": "a8640423c9209b9907956a684cdde74ca3e207cf1c852d7cc05cf706b086f84f",
+ "followups_sha": "8ff306440a07ac288145c8c207684319b524ae66dc7a0dc1f2bc19177c8635f8",
  "rules_sha": "31463e3d57ac94734883239de61669591a0cd5dabce17159e7695f98c973c24e",
- "explore_sha": "edad5528cb1ed6f4b5fe110e01005c7c10f00ba6299c46c2fb9381c35375bad2",
+ "explore_sha": "768f96b7e723974a08aa4dc3f7a0b862997a56f9806109c1655d3448ccdd599d",
  "cutoff": 8,
  "holm_family": 11,
  "followups": [
@@ -213,12 +213,12 @@
    "holds": true
   },
   "F3": {
-   "p": 0.9305693221906748,
-   "effect": 0.0054,
+   "p": 0.7039692279629404,
+   "effect": 0.023,
    "metric": "cramers_v",
-   "n": 261,
+   "n": 272,
    "rates": {
-    "2024": 0.0843,
+    "2025": 0.0741,
     "2026": 0.0964
    },
    "question": "Returns rose even on fast deliveries",
@@ -391,12 +391,12 @@
    "rise_points": 62.19
   },
   "F3": {
-   "p": 0.11831453061052243,
-   "effect": 0.0982,
+   "p": 0.49606816382980023,
+   "effect": 0.0423,
    "metric": "cramers_v",
-   "n": 253,
+   "n": 259,
    "rates": {
-    "2024": 0.0535,
+    "2025": 0.0829,
     "2026": 0.1212
    }
   }

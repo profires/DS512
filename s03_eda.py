@@ -262,7 +262,7 @@ def _rate(df, by, y="ret"):
 def run_tests(orders_h, lines_h, cutoff, ids):
     o = _ord(orders_h, cutoff)
     sh = o[o.sales_channel != "Store"]
-    js = o[(o.order_date.dt.month <= 9) & o.year.isin([2024, 2026])]
+    js = o[(o.order_date.dt.month <= 9) & o.year.isin([2025, 2026])]
     T = {
         "P1": lambda: (lambda c: eta2_kw(c, "acq", "n_orders") | {"means": _rate(c, "acq", "n_orders")})(
                        o.groupby("customer_id").agg(n_orders=("order_id", "count"), acq=("acquisition_channel", "first")).reset_index()),
@@ -276,7 +276,7 @@ def run_tests(orders_h, lines_h, cutoff, ids):
         "F1": lambda: cramer(sh, "slow", "ret") | {"rates": _rate(sh, "slow"), "gap_points": round(float((sh[sh.slow == 1].ret.mean() - sh[sh.slow == 0].ret.mean()) * 100), 2),
                                                   "cutoff": cutoff, "rates_marketplace": _rate(sh[sh.sales_channel == "Marketplace"], "slow")},
         "F2": lambda: (lambda m: cramer(m, "year", "slow") | {"shares": _rate(m, "year", "slow"), "rise_points": round(float((m[m.year == 2026].slow.mean() - m[m.year == 2025].slow.mean()) * 100), 2)})(
-                       o[(o.order_date.dt.month <= 9) & o.year.isin([2025, 2026]) & (o.sales_channel == "Marketplace")]),
+                       js[js.sales_channel == "Marketplace"]),
         "F3": lambda: (lambda f: cramer(f, "year", "ret") | {"rates": _rate(f, "year")})(js[(js.sales_channel != "Store") & (js.slow == 0)]),
         "P8": lambda: spear(o.discount_pct, o.order_gross_profit / o.total_quantity)
                        | {"gp_per_unit": {str(k): round(float(g.order_gross_profit.sum() / g.total_quantity.sum()), 2) for k, g in o.groupby("discount_pct")},
@@ -296,7 +296,7 @@ THRESHOLDS = {
     "P8": ("Discount is negatively associated with profit per unit", lambda r: r["effect"] <= -0.10),
     "F1": ("Returns jump past a delivery cutoff", lambda r: r["effect"] >= 0.10 and r["gap_points"] >= 10),
     "F2": ("Marketplace delivery got slower", lambda r: r["rise_points"] >= 20),
-    "F3": ("Returns rose even on fast deliveries", lambda r: r["effect"] >= 0.10 and r["rates"]["2026"] > r["rates"]["2024"]),
+    "F3": ("Returns rose even on fast deliveries", lambda r: r["effect"] >= 0.10 and r["rates"]["2026"] > r["rates"]["2025"]),
 }
 FOLLOWUP_TESTS = {"F1": "cutoff", "F2": "chi2", "F3": "chi2"}  # kind per follow-up, as in EDA_FOLLOWUPS.md
 

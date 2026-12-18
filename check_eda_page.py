@@ -112,7 +112,7 @@ for key in 'AB':
     assert len(v['rate'])==len(v['n'])==len(charts['ret_day']['days'])
     test = R['explore_effects' if key=='A' else 'tests_B']
     assert sum(v['n'])==test['F1']['n']
-    assert set(charts['fast_returns'][key])=={'2024','2025','2026'}
+    assert set(charts['fast_returns'][key]) == set(test['F3']['rates']) == {'2025','2026'}
     for year, rate in test['F3']['rates'].items():
         assert charts['fast_returns'][key][year]==rate
 assert sum(X['splits'][k]['orders'] for k in 'AB') == D['features']['n_rows']

@@ -14,7 +14,7 @@ Run `python s03_eda.py explore`. Start with distributions of individual variable
 Explore relationships and compare rank and mean-based summaries. A depth-one Gini split on shipped orders suggests a delivery threshold. Write the follow-ups in EDA_FOLLOWUPS.md and freeze methods in EDA_DECISION_RULES.md before opening B.
 
 ## 4. Evaluate B
-Run `python s03_eda.py confirm`. Keep all verdicts, including inconclusive results. Document any new pattern separately as exploratory.
+Run `python s03_eda.py confirm`. Keep all verdicts, including inconclusive results. Label F3 as exploratory because its comparison period was revised after the initial review of B.
 
 ## 5. Assess stability
 Run `python s03_eda.py robustness`. Compare composition, revenue drivers, customer bootstrap intervals and large-order sensitivity across the fixed samples. Distinguish return frequency, value lost and contribution to net change.

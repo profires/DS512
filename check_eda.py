@@ -41,7 +41,7 @@ def questions_file():
     q = "\n".join(l for l in txt.splitlines() if re.match(r"^\|\s*[^|]+\|\s*P\d+", l))
     bad = [] if ids == [f"P{i}" for i in range(1, 9)] else [f"ids {ids}"]
     bad += [w for w in ("Marketplace", "Website", "Store", "8 days", "8+") if w in q]
-    bad += [f for f in ("EDA_QUESTIONS.md", "EDA_FOLLOWUPS.md", "EDA_DECISION_RULES.md") if not (HERE / f).is_file()]
+    bad += [f for f in ("EDA_FOLLOWUPS.md", "EDA_DECISION_RULES.md") if not (HERE / f).is_file()]
     return bad
 
 
@@ -422,6 +422,12 @@ def final_stages():
         bad.append("P4 should use pre-return sales")
     if set(r["tests_B"]["F2"]["shares"]) != {"2025","2026"} or r["tests_B"]["P2"]["n"] != 130:
         bad.append("year alignment")
+    fast = l[(l.set == "B") & (l.sales_channel != "Store") & (l.delivery_days < 8)
+             & (l.order_date.dt.month <= 9) & l.order_date.dt.year.isin([2025, 2026])]
+    returned = fast.groupby([fast.order_date.dt.year, "order_id"]).returned_quantity.sum().gt(0)
+    observed = {str(year): round(float(rate), 4) for year, rate in returned.groupby(level=0).mean().items()}
+    if r["tests_B"]["F3"]["rates"] != observed or r["tests_B"]["F3"]["n"] != len(returned):
+        bad.append("F3 differs from order outcomes reconstructed from lines")
     if u["results_sha"] != e.sha(e.OUT/"results.json") or c["robustness_sha"] != e.sha(e.OUT/"robustness.json"):
         bad.append("stale stage")
     retest = sorted(u["sensitivity"]["retest"].values(), key=lambda t:t["p"])

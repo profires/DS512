@@ -1,5 +1,5 @@
 {
- "results_sha": "aef44a14573d8a8ee056577eddbdcf57d9f74b57aa80e937a72b3d715987cfda",
+ "results_sha": "d779f37d923f43a961020b061e40dcacf2832ff5c43e9d7c8a393fb52747b6c7",
  "draws": 10000,
  "seed": 2026,
  "composition": {
@@ -505,8 +505,8 @@
     "status": "holds"
    },
    "F3": {
-    "effect_all": 0.0054,
-    "effect_typical": 0.0236,
+    "effect_all": 0.023,
+    "effect_typical": 0.0425,
     "p_holm_typical": 1.0,
     "status": "inconclusive"
    }
@@ -714,12 +714,12 @@
     "holds": true
    },
    "F3": {
-    "p": 0.7057742349832994,
-    "effect": 0.0236,
+    "p": 0.4861722168697933,
+    "effect": 0.0425,
     "metric": "cramers_v",
-    "n": 256,
+    "n": 268,
     "rates": {
-     "2024": 0.0747,
+     "2025": 0.0645,
      "2026": 0.0976
     },
     "question": "Returns rose even on fast deliveries",

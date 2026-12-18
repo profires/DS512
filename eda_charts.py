@@ -77,6 +77,12 @@ def main():
     C["return_year"] = X["profiles"]["return_rate_by_year"]
     C["channel_quarter"] = X["profiles"]["channel_revenue_by_quarter"]
     a = o[o.set == "A"]
+    # Keep the count behind each rate so labels are rounded only once.
+    C["channel_counts_A"] = {k: [int(g.ret.sum()), len(g)] for k,g in a.groupby("sales_channel")}
+    before, after = (e.main_channel(a, y) for y in (2025, 2026))
+    entrants = before[before != "Marketplace"].index.intersection(after[after == "Marketplace"].index)
+    moves = a[a.customer_id.isin(entrants) & (a.year == 2026) & a.order_date.dt.month.le(9)]
+    C["moved_slow_returns_A"] = int(moves.loc[(moves.sales_channel == "Marketplace") & moves.slow.eq(1),"ret"].sum())
     gross = a.pivot_table(index=a.order_date.dt.to_period("Q"), columns="sales_channel",
                           values="order_value", aggfunc="sum", fill_value=0).sort_index()
     C["gross_quarter"] = [dict(quarter=str(q), **row.round(2).to_dict()) for q, row in gross.iterrows()]
@@ -98,7 +104,7 @@ def main():
         for y,g in mk.groupby("year") if y in (2025, 2026)
     }
     C["slow_share"] = by_half(mk, lambda h: {str(y): r4(h[h.year == y].slow.mean()) for y in (2024, 2025, 2026)})
-    C["fast_returns"] = by_half(js[(js.sales_channel != "Store") & (js.slow == 0)], lambda h: {str(y): r4(g.ret.mean()) for y, g in h.groupby("year")})
+    C["fast_returns"] = by_half(js[js.year.isin([2025, 2026]) & (js.sales_channel != "Store") & (js.slow == 0)], lambda h: {str(y): r4(g.ret.mean()) for y, g in h.groupby("year")})
     C["units_disc"] = pair("P3", "units_by_discount")
     C["gp_unit"] = pair("P8", "gp_per_unit") | {"per_order": pair("P8", "gp_per_order")}
     rows = lambda t: {r: {c: r4(v / max(1, sum(t[r].values()))) for c, v in t[r].items()} | {"n": sum(t[r].values())} for r in t}

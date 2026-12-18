@@ -110,7 +110,7 @@ function render(){
  P8:L('ส่วนลดที่มากขึ้นสัมพันธ์กับกำไรต่อชิ้นที่ลดลงไหม','Are larger discounts associated with lower profit per unit?'),
  F1:L(`อัตราคืนสูงขึ้นตั้งแต่วันที่ ${R.cutoff} ไหม`,`Does the return rate rise at day ${R.cutoff}?`),
  F2:L('ปี 2026 Marketplace มีสัดส่วนออเดอร์ที่ส่งช้าเพิ่มขึ้นจากปี 2025 ไหม','Did the slow share on Marketplace rise from 2025 to 2026?'),
- F3:L('ในกลุ่มส่งเร็ว อัตราคืนปี 2026 สูงกว่าปี 2024 ไหม','Among fast deliveries, did returns rise from 2024 to 2026?')};
+ F3:L('ในกลุ่มส่งเร็ว อัตราคืนปี 2026 สูงกว่าปี 2025 ไหม','Among fast deliveries, did returns rise from 2025 to 2026?')};
  const questions=ids=>table(['ID',L('คำถาม','Question')],ids.map(k=>[k,Q[k]]),true);
  const cut=R.cutoff,fast=L(`ต่ำกว่า ${cut} วัน`,`Under ${cut} days`),slow=L(`ตั้งแต่ ${cut} วัน`,`${cut}+ days`);
  const branches=t=>Object.values(t.branches).map((v,i)=>[names[i],v,i===3]);
@@ -145,7 +145,7 @@ function render(){
  h(L('ใช้ข้อมูลแต่ละชุดเมื่อไร','When do we use each sample?'))+
  p(L('กันไตรมาสสุดท้ายของปี 2026 ไว้ให้ DS514 ก่อน จากนั้นสุ่มแบ่งลูกค้าเป็น A กับ B ลูกค้าหนึ่งคนอยู่ได้กลุ่มเดียวในช่วงนี้','Reserve Q4 2026 for DS514. Randomly assign each remaining customer to A or B. All their development orders stay together.'))+
  table([L('ชุด','Sample'),L('ออเดอร์','Orders'),L('ลูกค้า','Customers'),L('หน้าที่','Purpose')],['A','B','test'].map((k,i)=>[i===2?'Q4 2026':k,fmt(X.splits[k].orders),X.splits[k].customers,[L('สำรวจ','Explore'),L('ทดสอบ','Test'),L('ประเมินโมเดล','Score model')][i]]))+
- note(L('ดู A ก่อน กำหนดคำถามเพิ่มและเกณฑ์ตัดสินให้เสร็จ จึงเปิด B เราจะรวม A+B หลังทดสอบครบแล้ว','Explore A first. Freeze follow-ups and decision rules before opening B. Pool A+B only after testing.'))+
+ note(L('ใช้ A สำรวจและเลือกจุดแบ่ง ใช้ B ตรวจผล แล้วรวม A+B เพื่อประมาณขนาดปัญหา','Explore A and set the cutoff. Check results on B before pooling A+B for sizing.'))+
  hint(L('ยอดทั้งปีในบทนำเป็นข้อมูลที่ร้านทราบอยู่แล้ว จากนี้ใช้ ม.ค.–ก.ย. เมื่อต้องเทียบรายปี','The business already knows the annual figures. Year comparisons below use January through September.')));
  step('profile',L('การกระจาย','Distributions'),L('ออเดอร์ทั่วไปมีมูลค่าเท่าไร','What does a typical order look like?'),
  p(L(`บน A มูลค่าก่อนหักคืนมี Median ${money(A.gross_order['0.5'])} ส่วน Mean อยู่ที่ ${money(A.gross_order.mean)} ออเดอร์ใหญ่บางรายการดึงค่าเฉลี่ยขึ้น`,`On A, median order value before returns is ${money(A.gross_order['0.5'])}. A few large orders pull the mean up to ${money(A.gross_order.mean)}.`))+
@@ -283,19 +283,19 @@ function render(){
   const migration=movement(k,v.P2),shift=v.P2.shifts.Marketplace;
   return finding(k,'P1',chart('P1','means',L('ออเดอร์เฉลี่ยต่อลูกค้า แยกตามช่องทางที่ได้ลูกค้า','Mean orders per customer by acquisition channel'),fixed,6),
    L('ลูกค้าแต่ละคนมีช่วงเวลาติดตามต่างกัน กราฟนี้นับเฉพาะออเดอร์ที่เรามีข้อมูล','Customers have different observation periods. Counts cover only orders in this dataset.'))+
-   finding(k,'P2',migration,
-    L(`สัดส่วนลูกค้าที่ใช้ Marketplace เป็นช่องทางหลักเพิ่มขึ้น ${fmt(shift,1)} จุดเปอร์เซ็นต์ <a href="#switchers">ดูยอดซื้อและการคืนสินค้าในขั้นที่ 13</a>`,`Marketplace’s share of these customers rose ${fmt(shift,1)} percentage points. <a href="#switchers">See spending and returns in step 13.</a>`))+
-   finding(k,'P3',chart('P3','units_by_discount',L('จำนวนชิ้นเฉลี่ยต่อออเดอร์ แยกตามส่วนลด','Mean units per order by discount'),fixed,9,discounts),
-    L(`ออเดอร์ที่ไม่มีส่วนลดมีสินค้าเฉลี่ย ${fixed(v.P3.units_by_discount['0.0'])} ชิ้น ที่ส่วนลด 20% ค่าเฉลี่ยอยู่ที่ ${fixed(v.P3.units_by_discount['0.2'])} ชิ้น`,`Orders averaged ${fixed(v.P3.units_by_discount['0.0'])} units without a discount and ${fixed(v.P3.units_by_discount['0.2'])} at 20% off.`))+
    finding(k,'P4',chart('P4','medians',L('Median มูลค่าออเดอร์ก่อนหักคืน','Median order value before returns'),money,4000),
     L('Marketplace มี Median ต่ำสุด P4 ทดสอบความต่างของการกระจายทั้งสามช่องทาง','Marketplace has the lowest median. P4 tests the distributions across all three channels.'))+
-   finding(k,'P6',chart('P6','rates',L('อัตราคืนต่อออเดอร์','Order return rate'),pct,.30),
-    L(`Marketplace มีอัตราคืนสูงสุดที่ ${pct(v.P6.rates.Marketplace)}`,`Marketplace has the highest order return rate at ${pct(v.P6.rates.Marketplace)}.`))+
    finding(k,'P7',chart('P7','rates',L('อัตราคืนต่อรายการสินค้า','Line return rate'),pct,.15),
     L('กราฟนี้นับรายการสินค้า สินค้าแต่ละหมวดจึงวัดแยกกันได้แม้อยู่ในออเดอร์เดียวกัน','Counting individual lines separates categories within the same order.'))+
+   finding(k,'P3',chart('P3','units_by_discount',L('จำนวนชิ้นเฉลี่ยต่อออเดอร์ แยกตามส่วนลด','Mean units per order by discount'),fixed,9,discounts),
+    L(`ออเดอร์ที่ไม่มีส่วนลดมีสินค้าเฉลี่ย ${fixed(v.P3.units_by_discount['0.0'])} ชิ้น ที่ส่วนลด 20% ค่าเฉลี่ยอยู่ที่ ${fixed(v.P3.units_by_discount['0.2'])} ชิ้น`,`Orders averaged ${fixed(v.P3.units_by_discount['0.0'])} units without a discount and ${fixed(v.P3.units_by_discount['0.2'])} at 20% off.`))+
    finding(k,'P8',chart('P8','gp_per_unit',L('กำไรต่อชิ้น แยกตามส่วนลด','Profit per unit by discount'),money,450,discounts)+
     chart('P8','gp_per_order',L('กำไรเฉลี่ยต่อออเดอร์ แยกตามส่วนลด','Mean profit per order by discount'),money,2500,discounts),
-    L('กำไรต่อชิ้นลดลงเมื่อส่วนลดสูงขึ้น กำไรต่อออเดอร์ขึ้นลงตามระดับส่วนลด กราฟแรกใช้กำไรรวมหารจำนวนชิ้น P8 ใช้กำไรต่อชิ้นของแต่ละออเดอร์','Profit per unit falls with larger discounts. Profit per order varies. The first chart divides total profit by units. P8 uses unit profit within each order.'));
+    L('กำไรต่อชิ้นลดลงเมื่อส่วนลดสูงขึ้น กำไรต่อออเดอร์ขึ้นลงตามระดับส่วนลด กราฟแรกใช้กำไรรวมหารจำนวนชิ้น P8 ใช้กำไรต่อชิ้นของแต่ละออเดอร์','Profit per unit falls with larger discounts. Profit per order varies. The first chart divides total profit by units. P8 uses unit profit within each order.'))+
+   finding(k,'P6',chart('P6','rates',L('อัตราคืนต่อออเดอร์','Order return rate'),pct,.30),
+    L(`Marketplace มีอัตราคืนสูงสุดที่ ${pct(v.P6.rates.Marketplace)}`,`Marketplace has the highest order return rate at ${pct(v.P6.rates.Marketplace)}.`))+
+   finding(k,'P2',migration,
+    L(`สัดส่วนลูกค้าที่ใช้ Marketplace เป็นช่องทางหลักเพิ่มขึ้น ${fmt(shift,1)} จุดเปอร์เซ็นต์ <a href="#switchers">ดูยอดซื้อและการคืนสินค้าในขั้นที่ 13</a>`,`Marketplace’s share of these customers rose ${fmt(shift,1)} percentage points. <a href="#switchers">See spending and returns in step 13.</a>`));
  }
  function followCharts(k){
   const v=k==='A'?E:T;
@@ -305,20 +305,25 @@ function render(){
     L(`ในกลุ่ม ${k} อัตราคืนต่างกัน ${fmt(v.F1.gap_points,1)} จุดเปอร์เซ็นต์ เฉพาะ Marketplace ก็เห็นความต่างนี้`,`The shipped return gap on ${k} is ${fmt(v.F1.gap_points,1)} points. A similar gap appears within Marketplace.`))+
    finding(k,'F2',comparison(k,period+' · '+L('สัดส่วนออเดอร์ Marketplace ที่ใช้เวลาตั้งแต่ 8 วัน','Marketplace orders taking 8+ days'),series(C.slow_share,[2024,2025,2026]),pct,1),
     L('ปี 2024 แสดงไว้ดูแนวโน้ม เราทดสอบปี 2025 เทียบกับ 2026','2024 provides context. The test compares 2025 with 2026.'))+
-   finding(k,'F3',comparison(k,period+' · '+L('อัตราคืนในกลุ่มส่งเร็ว','Return rate for fast deliveries'),series(C.fast_returns,[2024,2025,2026]),pct,.15),
-    L(`รวม Marketplace และ Website อัตราคืนปี 2024 อยู่ที่ ${pct(v.F3.rates[2024])} ปี 2026 อยู่ที่ ${pct(v.F3.rates[2026])}`,`Across Marketplace and Website, the rate was ${pct(v.F3.rates[2024])} in 2024 and ${pct(v.F3.rates[2026])} in 2026.`));
+   finding(k,'F3',comparison(k,period+' · '+L('อัตราคืนในกลุ่มส่งเร็ว','Return rate for fast deliveries'),series(C.fast_returns,[2025,2026]),pct,.15),
+    L(`รวม Marketplace และ Website อัตราคืนปี 2025 อยู่ที่ ${pct(v.F3.rates[2025])} ปี 2026 อยู่ที่ ${pct(v.F3.rates[2026])}`,`Across Marketplace and Website, the rate was ${pct(v.F3.rates[2025])} in 2025 and ${pct(v.F3.rates[2026])} in 2026.`));
  }
- step('relations',L('ความสัมพันธ์','Relationships'),L('ส่งช้าแค่ไหนจึงเริ่มเห็นการคืนบ่อยขึ้น','When do returns become more frequent?'),
+ step('relations',L('ความสัมพันธ์','Relationships'),L('จากคำถามทั้งแปดข้อ ทำไมจึงตามดูเวลาส่ง','Why focus on delivery time?'),
+ p(L('เราตั้งคำถามทั้งแปดข้อไว้ก่อนสำรวจ A เริ่มจากความถี่ซื้อ ยอดต่อออเดอร์ และหมวดสินค้า แล้วดูว่าส่วนลดแลกมากับกำไรต่อชิ้นที่ลดลงหรือไม่','All eight questions preceded exploration. Start with frequency, order value and categories, then examine the trade-off between units sold and profit per unit.'))+
+ evidence('A')+
+ p(L('ส่วนลดสัมพันธ์กับจำนวนชิ้นและกำไร แต่ใน A รายได้ลดลงมากที่สุดจากส่วนที่เสียไปกับการคืน เราจึงตามลูกค้าที่เปลี่ยนช่องทางหลักเพื่อดูว่าการคืนเปลี่ยนไปพร้อมกันหรือไม่','Discounts relate to units and profit. Returns account for the biggest part of the decline in A, so we followed customers who changed channels.'))+
+ p(L(`ลูกค้า 45 คนที่ย้ายเข้า Marketplace คืนสินค้า 4 จาก 84 ออเดอร์ในปี 2025 และ 37 จาก 101 ในปี 2026 ในจำนวน 37 ออเดอร์นั้น ${C.moved_slow_returns_A} ออเดอร์สั่งผ่าน Marketplace และรออย่างน้อย 8 วัน ตัวเลขนี้อธิบายย้อนหลังด้วยจุดแบ่งของ A เราต้องเทียบกับออเดอร์ที่ไม่คืนด้วย`,`Among 45 customers moving to Marketplace, returns rose from 4 of 84 orders to 37 of 101. Of those 37, ${C.moved_slow_returns_A} came through Marketplace and took at least eight days, using the cutoff derived in A. We also need the orders without returns.`))+
  p(L('ดูเฉพาะออเดอร์ที่จัดส่งใน A เราจัดกลุ่มตามวันที่ใช้ส่ง แล้วนับออเดอร์ที่มีการคืนในแต่ละกลุ่ม','Group shipped orders in A by delivery time. Within each group, calculate the share with at least one return.'))+finding('A','P5',days('A'),L('นับเฉพาะออเดอร์ที่จัดส่ง','Shipped orders only.'))+
  p(L(`Decision tree ที่แบ่งเพียงครั้งเดียวเลือกวันที่ ${cut} เป็นจุดตัด ก่อนถึงจุดนี้อัตราคืนอยู่ที่ ${pct(E.F1.rates[0])} ตั้งแต่วันที่ ${cut} ขึ้นไปอัตราคืนอยู่ที่ ${pct(E.F1.rates[1])}`,`A decision tree with one split chose day ${cut} using Gini impurity. The rate was ${pct(E.F1.rates[0])} below the cutoff and ${pct(E.F1.rates[1])} at or above it.`))+
- p(L(`ลองดูเฉพาะ Marketplace อัตราคืนยังต่างกันอยู่ (${pct(E.F1.rates_marketplace[0])} เทียบกับ ${pct(E.F1.rates_marketplace[1])}) เราจึงนำจุดตัดนี้ไปทดสอบต่อ`,`Within Marketplace the gap persists (${pct(E.F1.rates_marketplace[0])} versus ${pct(E.F1.rates_marketplace[1])}). This gives us a cutoff to test.`))+evidence('A'));
+ p(L(`ลองดูเฉพาะ Marketplace อัตราคืนยังต่างกันอยู่ (${pct(E.F1.rates_marketplace[0])} เทียบกับ ${pct(E.F1.rates_marketplace[1])}) เราจึงนำจุดตัดนี้ไปทดสอบต่อ`,`Within Marketplace the gap persists (${pct(E.F1.rates_marketplace[0])} versus ${pct(E.F1.rates_marketplace[1])}). This gives us a cutoff to test.`)));
  step('followups',L('คำถามเพิ่ม','Follow-ups'),L('จากกราฟใน A สู่คำถามใหม่','Three questions from A'),
  p(L(`เรากำหนดให้การส่งตั้งแต่ ${cut} วันขึ้นไปเป็นการส่งช้า กำหนดนี้ใช้กับ Marketplace และ Website`,`Define slow delivery as ${cut} days or more. This applies to Marketplace and Website orders.`))+
- followCharts('A'));
+ followCharts('A')+
+ note(L('F3 ใช้ช่วงเดียวกับปีที่รายได้ลดลง เราปรับช่วงเปรียบเทียบหลังดู B ครั้งแรก จึงอ่านข้อนี้เป็นผลสำรวจเพิ่มเติม','F3 uses the years of the revenue decline. We revised the period after first reviewing B, so this comparison is exploratory.')));
  const methods=['Kruskal–Wallis','Stuart–Maxwell','Spearman','Kruskal–Wallis','Spearman','χ²','χ²','Spearman','χ²','χ²','χ²'];
  const rules=['η²H ≥ 0.01','|Δ| ≥ 10 pp','ρ ≥ 0.10','η²H ≥ 0.01','ρ ≥ 0.10','V ≥ 0.10','V ≥ 0.10','ρ ≤ −0.10','V ≥ 0.10, Δ ≥ 10 pp','Δ ≥ 20 pp','V ≥ 0.10, Δ > 0'];
  const ids=Object.keys(Q);
- step('rules',L('เกณฑ์ตัดสิน','Decision rules'),L('ล็อกเกณฑ์ก่อนเปิด B','Freeze the rules before opening B'),
+ step('rules',L('เกณฑ์ตัดสิน','Decision rules'),L('เกณฑ์ตรวจผลในกลุ่ม B','Decision rules for B'),
  p(L('แต่ละข้อต้องผ่านสองเกณฑ์ ค่า p หลังปรับด้วย Holm ต้องต่ำกว่า 0.05 ขนาดผลต้องถึงเกณฑ์ในตารางด้วย','Each question must clear two criteria. The Holm-adjusted p-value must be below 0.05. The effect must also reach the threshold below.'))+
  p(L('ใช้ Spearman เมื่อสนใจความสัมพันธ์ตามอันดับ ใช้ Kruskal–Wallis เมื่อเปรียบเทียบการกระจายหลายกลุ่ม ใช้ χ² กับข้อมูลนับ ส่วน Stuart–Maxwell ใช้กับลูกค้าคนเดิมสองช่วงเวลา','Spearman measures rank association. Kruskal–Wallis compares group distributions. χ² compares counts. Stuart–Maxwell compares paired channel shares for the same customers.'))+
  inline(L('ดูเกณฑ์ทั้ง 11 ข้อ','All 11 thresholds'),table(['ID',L('วิธี','Test'),L('ขนาดผลขั้นต่ำ','Threshold')],ids.map((k,i)=>[k,methods[i],rules[i]]))+
