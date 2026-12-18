@@ -1074,8 +1074,8 @@
    "2026": 0.9141
   },
   "target": 0.3123,
-  "loss_fast": 0.0249,
-  "loss_slow": 0.2178
+  "loss_fast": 0.0087,
+  "loss_slow": 0.2158
  },
  "features": [
   {

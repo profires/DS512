@@ -38,19 +38,22 @@ Measure gross margin as gross profit divided by net revenue. In each pilot arm s
 
 ### Delivery target and business test
 
-By 31 December 2027, aim to bring Marketplace deliveries taking at least eight days from 91.4% to 31.2%, the Jan–Sep 2025 share. Track comparable months and test faster delivery against ordinary service. On B, 43/522 fast orders and 104/250 slow orders had a return. The estimated gap is 33.4 points (customer bootstrap 95% interval 27.3 to 39.4).
+By 31 December 2027, aim to bring Marketplace deliveries taking at least eight days from 91.4% to 31.2%, the Jan–Sep 2025 share. Track comparable months and test faster delivery against ordinary service. Across both shipping channels on B, 43/522 fast orders and 104/250 slow orders had a return. The estimated gap is 33.4 points (customer bootstrap 95% interval 27.3 to 39.4).
 
-For annual sizing, multiply 2026 gross sales by the slow Marketplace share of gross sales, the loss-rate gap across shipped orders, and the proportional reduction in slow orders. Pooled Jan–Sep 2026 estimates assume stable mix and proportional spending. Website orders contribute to the fast comparison. Seller, product or regional differences may explain part of the gap.
+For the revenue scenario use only Marketplace, A+B, Jan–Sep 2026. Returned value divided by gross sales was ฿1,144.75 / ฿131,362.50 = 0.87% for 33 fast orders and ฿384,428.20 / ฿1,781,204.50 = 21.58% for 351 slow orders. The gap was 20.71 percentage points. The small fast group and differences in sellers, items and areas limit inference.
+
+Annual company gross sales × slow Marketplace share of sales × fraction of slow orders shifted gives ฿1,599,655 of shifted sales. Assume stable mix and proportional spending. Multiply by the unrounded Marketplace gap to estimate ฿331,305 at full closure.
 
 | Realized share of the gap | Annual net revenue scenario |
 |---:|---:|
 | 0% | ฿0 |
-| 25% | ฿77,150 |
-| 50% | ฿154,300 |
-| 75% | ฿231,451 |
-| 100% | ฿308,601 |
+| 25% | ฿82,826 |
+| 50% | ฿165,653 |
+| 51% | ฿168,966 |
+| 75% | ฿248,479 |
+| 100% | ฿331,305 |
 
-About 55% of the gap would need to be realized to meet the original business objective. Full-gap scenarios vary from ฿239,407 on B to ฿374,221 on A. These are sensitivity comparisons. The pilot determines the actual payoff.
+฿168,000 / ฿331,305 = 50.71% of the gap, or 51% in whole percentage steps. The full-gap estimate varies from ฿256,817 on B to ฿409,849 on A. The pilot determines the actual payoff.
 
 ## 4. Action plan
 

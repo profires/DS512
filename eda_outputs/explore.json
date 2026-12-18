@@ -3,7 +3,7 @@
   "orders_clean.csv": "f1d2a5ce0e19e9455f7002cec03c7450a68af7bcc3824599ee0f82a4dc64c9fa",
   "lines_clean.csv": "e4de4a08f9ffcde5953c9c3ab154a7020212e32b5020d0c04771d5097f892890",
   "cleaning_results.json": "405a5938c30492720dee90687cd34df6d8c839d58ff0aab52ca074e72e809a55",
-  "s03_eda.py": "43ac0ea591c3564b88b40a5d68754de50db2e215786ff1542aa3eb4417a5d547",
+  "s03_eda.py": "deebab76bb37e769ccaf491d844e6793c2f87b27180a5a4cb7d3151b0c110782",
   "s03_robustness.py": "4d1aab93b121b1a2a2d3683b5fa2aa0526cc6e259c4db1d4a933ea992f3d9a24",
   "EDA_QUESTIONS.md": "c3b9cf713e353506ff0270fabd49f11acb50e03029a82a12e959c915873e3a23"
  },

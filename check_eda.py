@@ -332,6 +332,19 @@ def confirm_outputs():
 
 
 @check
+def marketplace_sizing():
+    e = _eda()
+    s = e.read_stage("combined")["smart"]
+    g = s["marketplace_groups"]
+    expected = {"fast": (33, 131362.50, 1144.75), "slow": (351, 1781204.50, 384428.20)}
+    bad = [key for key, values in expected.items()
+           if tuple(g[key][k] for k in ("orders", "gross", "returned")) != values]
+    if s["target_thb"] != 331305 or not s["scenarios"]["50"] < 168000 <= s["scenarios"]["51"]:
+        bad.append("Marketplace annual recovery threshold")
+    return bad
+
+
+@check
 def smart_no_lever():
     e, o, _ = _halves()
     B = o[o.set == "B"]

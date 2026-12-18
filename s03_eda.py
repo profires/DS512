@@ -464,13 +464,13 @@ def sensitivity(B, lB, cut, tests_B, ids, train):
 
 
 def sizing(B, cut, tests_B, totals, gate):
-    """One lever: faster Marketplace delivery, gated by the cutoff follow-up. Development shipped orders, Jan–Sep; arithmetic only."""
+    """One lever: faster Marketplace delivery, gated by the cutoff follow-up. Marketplace only, Jan–Sep. Use company gross solely to annualize exposure."""
     if gate is None:
         return {"lever": None, "reason": "No cutoff follow-up was written, so delivery is not a confirmed lever"}
     if not tests_B[gate]["holds"] or not tests_B.get("F2", {}).get("holds"):
         return {"lever": None, "reason": f"{gate} (the delivery cutoff) does not hold on half B, so delivery is not a confirmed lever"}
     o = _ord(B, cut)
-    o = o[(o.sales_channel != "Store") & (o.order_date.dt.month <= 9)]
+    o = o[(o.sales_channel == "Marketplace") & (o.order_date.dt.month <= 9)]
     loss = lambda g: float(1 - g.order_net_revenue.sum() / g.order_value.sum())
     n26 = o[o.year == 2026]
     slow, fast = n26[n26.slow == 1], n26[n26.slow == 0]
@@ -481,14 +481,20 @@ def sizing(B, cut, tests_B, totals, gate):
     share_gross = float(slow_mkt.order_value.sum() / B[(B.order_date.dt.year == 2026) & (B.order_date.dt.month <= 9)].order_value.sum())
     t26 = next(t for t in totals if t["year"] == 2026)
     full_fix = t26["gross"] * share_gross * gap
-    z = full_fix * (x - y) / x if x > 0 else 0.0
+    shifted = t26["gross"] * share_gross * (x - y) / x if x > 0 else 0.0
+    z = shifted * gap
+    groups = {k: dict(orders=len(g), gross=round(float(g.order_value.sum()), 2),
+                      returned=round(float((g.order_value - g.order_net_revenue).sum()), 2),
+                      loss_pct=round(100 * loss(g), 2))
+              for k, g in (("fast", fast), ("slow", slow))}
     per_order = (1 - slow_mkt.order_net_revenue / slow_mkt.order_value)
     top = slow_mkt.order_value.sort_values(ascending=False)
     return {"lever": "Faster Marketplace delivery", "cutoff_days": cut,
+            "marketplace_groups": groups, "shifted_gross": round(shifted),
             "loss_rate_slow": round(loss(slow), 4), "loss_rate_fast": round(loss(fast), 4), "gap": round(gap, 4),
             "mkt_slow_share_2026": round(x, 4), "mkt_slow_share_2025": round(y, 4), "slow_mkt_share_of_gross": round(share_gross, 4),
             "baseline_net_2026": t26["net"], "gross_2026": t26["gross"], "full_fix_thb": round(full_fix), "target_thb": round(z),
-            "target_pct_of_net": round(z / t26["net"] * 100, 2), "gate": gate, "cap_note": "gap uses the 2026 fast-delivery loss rate, so the rise in fast-order returns (F3) is not counted",
+            "target_pct_of_net": round(z / t26["net"] * 100, 2), "gate": gate, "cap_note": "gap uses the 2026 Marketplace fast-delivery loss rate, so the rise in fast-order returns (F3) is not counted",
             "check_mean": {"median_order_loss_slow_mkt": round(float(per_order.median()), 4), "mean_order_loss_slow_mkt": round(float(per_order.mean()), 4),
                            "top1pct_gross_share": round(float(top.head(max(1, len(top) // 100)).sum() / top.sum()), 4)},
             "n_slow_mkt": int(len(slow_mkt))}
@@ -571,7 +577,7 @@ def summarize():
     cut, tests = R["cutoff"], R["tests_B"]
     sm = sizing(d, cut, tests, company_totals(o), cutoff_id())
     if sm["lever"]:
-        sm["scenarios"] = {str(v): round(sm["target_thb"] * v / 100) for v in (0, 25, 50, 75, 100)}
+        sm["scenarios"] = {str(v): (sm["target_thb"] * v + 50) // 100 for v in (0, 25, 50, 51, 75, 100)}
     F = build_features(d, l[l.set != "test"], cut, tests.get("F1", {}).get("holds", False))
     F.to_csv(OUT / "features_prelim.csv", index=False)
     jdump([f for f in FEATURE_SPEC if f["name"] in F.columns], OUT / "features_spec.json")

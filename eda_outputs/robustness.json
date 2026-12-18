@@ -1,5 +1,5 @@
 {
- "results_sha": "9058d7b9a8d5b22b2076df5eb423db3723584451d34c8b18b563f3b6cc820981",
+ "results_sha": "aef44a14573d8a8ee056577eddbdcf57d9f74b57aa80e937a72b3d715987cfda",
  "draws": 10000,
  "seed": 2026,
  "composition": {
@@ -733,19 +733,34 @@
   "A": {
    "lever": "Faster Marketplace delivery",
    "cutoff_days": 8,
-   "loss_rate_slow": 0.2358,
-   "loss_rate_fast": 0.0235,
-   "gap": 0.2123,
+   "marketplace_groups": {
+    "fast": {
+     "orders": 14,
+     "gross": 47507.55,
+     "returned": 0.0,
+     "loss_pct": 0.0
+    },
+    "slow": {
+     "orders": 196,
+     "gross": 1009659.1,
+     "returned": 234704.85,
+     "loss_pct": 23.25
+    }
+   },
+   "shifted_gross": 1763098,
+   "loss_rate_slow": 0.2325,
+   "loss_rate_fast": 0.0,
+   "gap": 0.2325,
    "mkt_slow_share_2026": 0.9333,
    "mkt_slow_share_2025": 0.3115,
    "slow_mkt_share_of_gross": 0.6053,
    "baseline_net_2026": 3827400.13,
    "gross_2026": 4371674.47,
-   "full_fix_thb": 561660,
-   "target_thb": 374221,
-   "target_pct_of_net": 9.78,
+   "full_fix_thb": 615134,
+   "target_thb": 409849,
+   "target_pct_of_net": 10.71,
    "gate": "F1",
-   "cap_note": "gap uses the 2026 fast-delivery loss rate, so the rise in fast-order returns (F3) is not counted",
+   "cap_note": "gap uses the 2026 Marketplace fast-delivery loss rate, so the rise in fast-order returns (F3) is not counted",
    "check_mean": {
     "median_order_loss_slow_mkt": 0.0,
     "mean_order_loss_slow_mkt": 0.2063,
@@ -756,19 +771,34 @@
   "B": {
    "lever": "Faster Marketplace delivery",
    "cutoff_days": 8,
+   "marketplace_groups": {
+    "fast": {
+     "orders": 19,
+     "gross": 83854.95,
+     "returned": 1144.75,
+     "loss_pct": 1.37
+    },
+    "slow": {
+     "orders": 155,
+     "gross": 771545.4,
+     "returned": 149723.35,
+     "loss_pct": 19.41
+    }
+   },
+   "shifted_gross": 1423560,
    "loss_rate_slow": 0.1941,
-   "loss_rate_fast": 0.0259,
-   "gap": 0.1682,
+   "loss_rate_fast": 0.0137,
+   "gap": 0.1804,
    "mkt_slow_share_2026": 0.8908,
    "mkt_slow_share_2025": 0.313,
    "slow_mkt_share_of_gross": 0.502,
    "baseline_net_2026": 3827400.13,
    "gross_2026": 4371674.47,
-   "full_fix_thb": 369080,
-   "target_thb": 239407,
-   "target_pct_of_net": 6.26,
+   "full_fix_thb": 395921,
+   "target_thb": 256817,
+   "target_pct_of_net": 6.71,
    "gate": "F1",
-   "cap_note": "gap uses the 2026 fast-delivery loss rate, so the rise in fast-order returns (F3) is not counted",
+   "cap_note": "gap uses the 2026 Marketplace fast-delivery loss rate, so the rise in fast-order returns (F3) is not counted",
    "check_mean": {
     "median_order_loss_slow_mkt": 0.0,
     "mean_order_loss_slow_mkt": 0.2283,
