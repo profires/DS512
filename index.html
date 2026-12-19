@@ -24,6 +24,7 @@ b{display:block;font-size:clamp(21px,3vw,29px);color:var(--ink);line-height:1.35
 small{color:var(--muted);font-size:17px}
 i{font:28px sans-serif}
 footer{flex-wrap:wrap;font-size:16px;justify-content:space-between}
+.deck{white-space:nowrap}.deck a:first-child{margin-left:.35em}
 </style>
 </head>
 <body>
@@ -37,7 +38,7 @@ footer{flex-wrap:wrap;font-size:16px;justify-content:space-between}
 <a href="https://profires.github.io/DS514/"><strong>03</strong><span><b>DS514 · Machine Learning</b><small data-en="If the team can contact only 20% of orders, which ones should come first?">ถ้าทีมติดต่อได้เพียง 20% ของออเดอร์ ควรเริ่มจากออเดอร์ไหน</small></span><i aria-hidden="true">→</i></a>
 </nav>
 </main>
-<footer><a href="https://github.com/profires/DS512#readme" data-en="Article and code on GitHub">อ่านบทความและดูโค้ดบน GitHub</a><a href="presentation/DS512-514-Full.pptx" download>DS512–514 Full</a><a href="presentation/DS512-514-Live.pptx" download>DS512–514 Live</a></footer>
+<footer><a href="https://github.com/profires/DS512#readme" data-en="Article and code on GitHub">อ่านบทความและดูโค้ดบน GitHub</a><span class="deck">DS512–514 Full <a href="presentation/DS512-514-Full.pptx" download aria-label="Full PowerPoint">PPTX</a> · <a href="presentation/DS512-514-Full.pdf" aria-label="Full PDF">PDF</a></span><span class="deck">DS512–514 Live <a href="presentation/DS512-514-Live.pptx" download aria-label="Live PowerPoint">PPTX</a> · <a href="presentation/DS512-514-Live.pdf" aria-label="Live PDF">PDF</a></span></footer>
 <script>
 const labels=document.querySelectorAll('[data-en]'),buttons=document.querySelectorAll('button');
 labels.forEach(el=>el.dataset.th=el.textContent);
