@@ -52,7 +52,17 @@ By 31 December 2027, aim to bring Marketplace deliveries taking at least eight d
 
 For the revenue scenario use only Marketplace, A+B, Jan–Sep 2026. Returned value divided by gross sales was ฿1,144.75 / ฿131,362.50 = 0.87% for 33 fast orders and ฿384,428.20 / ฿1,781,204.50 = 21.58% for 351 slow orders. The gap was 20.71 percentage points. The small fast group and differences in sellers, items and areas limit inference.
 
-Annual company gross sales × slow Marketplace share of sales × fraction of slow orders shifted gives ฿1,599,655 of shifted sales. Assume stable mix and proportional spending. Multiply by the unrounded Marketplace gap to estimate ฿331,305 at full closure.
+We reserved Q4 2026 for DS514 model testing, so we compare January–September deliveries across years. The revenue target covers the full year.
+
+| Step | Calculation |
+|---|---:|
+| Share of slow orders to shift | 1 − (79/253) ÷ (351/384) ≈ 65.8% |
+| Slow Marketplace share of store sales | 1,781,204.50 ÷ 3,204,929.67 ≈ 55.6% |
+| Annual sales shifted (THB) | 4,371,674.47 × 55.6% × 65.8% ≈ 1,599,655 |
+| Annual gain at full closure (THB) | 1,599,655 × (21.58% − 0.87%) ≈ 331,305 |
+| Required share of gap closed | 168,000 ÷ 331,305 ≈ 50.71% |
+
+This assumes the first nine months represent annual sales mix and return losses, and shifted orders match the average slow order value. Different Q4 patterns could change the estimate. Calculations use unrounded inputs.
 
 | Realized share of the gap | Annual net revenue scenario |
 |---:|---:|

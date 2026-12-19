@@ -420,7 +420,13 @@ function render(){
  table([L('เวลาส่ง','Delivery'),L('ออเดอร์','Orders'),L('ยอดขาย (บาท)','Sales (THB)'),L('มูลค่าคืน (บาท)','Returns (THB)'),'Revenue Loss Rate'],['fast','slow'].map((key,i)=>{const g=S.marketplace_groups[key];return [i?L('ตั้งแต่ 8 วัน','8+ days'):L('ต่ำกว่า 8 วัน','Under 8 days'),g.orders,fmt(g.gross,2),fmt(g.returned,2),fmt(g.loss_pct,2)+'%']}))+
  p(L(`ทุกยอดขาย 100 บาท กลุ่มส่งช้าเสียจากการคืนมากกว่ากลุ่มส่งเร็ว ${fmt(100*S.gap,2)} บาท`,`For every ฿100 in sales, slow orders lose ฿${fmt(100*S.gap,2)} more to returns than fast orders.`))+
  h(L('ต้องลดช่องว่างเท่าไรจึงจะถึงเป้า','How much of the gap must close?'))+
- p(L(`ถ้าสัดส่วนส่งช้าลดจาก ${pct(S.mkt_slow_share_2026)} เหลือ ${pct(S.mkt_slow_share_2025)} เราประเมินว่าออเดอร์ที่ส่งเร็วขึ้นจะมียอดขาย ${money(S.shifted_gross)} ต่อปี ถ้าลดช่องว่างได้ทั้งหมด รายได้สุทธิอาจเพิ่ม ${money(S.target_thb)} ต่อปี`,`Reducing the slow share from ${pct(S.mkt_slow_share_2026)} to ${pct(S.mkt_slow_share_2025)} would move an estimated ${money(S.shifted_gross)} of annual sales to faster delivery. Closing the entire gap on those sales could recover ${money(S.target_thb)} per year.`))+
+ table([L('ขั้นตอน','Step'),L('วิธีคำนวณ (แสดงค่าปัดเศษ)','Calculation (inputs shown rounded)')],[
+  [L('ออเดอร์ส่งช้าที่ต้องย้าย','Share of slow orders to shift'),'1 − (79/253) ÷ (351/384) ≈ 65.8%'],
+  [L('ยอดขาย Marketplace ส่งช้าเทียบทั้งร้าน','Slow Marketplace share of store sales'),'1,781,204.50 ÷ 3,204,929.67 ≈ 55.6%'],
+  [L('ยอดขายที่เปลี่ยนมาส่งเร็วต่อปี','Annual sales shifted (THB)'),'4,371,674.47 × 55.6% × 65.8% ≈ 1,599,655'],
+  [L('รายได้สุทธิหากปิดช่องว่างได้ทั้งหมด','Annual gain at full closure (THB)'),'1,599,655 × (21.58% − 0.87%) ≈ 331,305']
+ ])+
+ hint(L('สมมติว่าสัดส่วนยอดขายและมูลค่าคืน 9 เดือนใช้แทนทั้งปีได้ และออเดอร์ที่ย้ายกลุ่มมีมูลค่าเฉลี่ยเท่ากับกลุ่มส่งช้าเดิม หากไตรมาส 4 ต่างออกไป ผลทั้งปีอาจเปลี่ยนได้','This assumes the first nine months represent annual sales mix and return losses, and shifted orders match the average slow order value. Different Q4 patterns could change the estimate.'))+
  note(L(`เป้ารายได้ ${money(goal)} ÷ ${money(S.target_thb)} = ${fmt(100*goal/S.target_thb,2)}% จึงต้องลดช่องว่างประมาณ ${Math.ceil(100*goal/S.target_thb)}% หรือประมาณ ${fmt(100*goal/S.shifted_gross,2)} บาทต่อยอดขาย 100 บาทที่เปลี่ยนมาส่งเร็ว`,`${money(goal)} ÷ ${money(S.target_thb)} = ${fmt(100*goal/S.target_thb,2)}%. That means closing about ${Math.ceil(100*goal/S.target_thb)}% of the gap, or saving ฿${fmt(100*goal/S.shifted_gross,2)} per ฿100 of shifted sales.`))+
  `<div class="note"><label for="share">${L('ลองปรับสัดส่วนของช่องว่างที่ลดได้','Share of the gap closed')} <b id="rate"></b></label>
  <input type="range" id="share" min="0" max="100" value="51" step="1"><div class="axis"><span>0%</span><span>100%</span></div>
@@ -434,7 +440,7 @@ function render(){
 
  h(L('สัดส่วนออเดอร์ Marketplace ที่ใช้เวลาส่งตั้งแต่ 8 วันขึ้นไป','Marketplace orders taking at least 8 days'))+
  bars([['2025',S.mkt_slow_share_2025],['2026',S.mkt_slow_share_2026,true],[L('เป้า 2027','2027 target'),S.mkt_slow_share_2025]],pct,1)+
- hint(L('เทียบเดือน ม.ค.–ก.ย. ของแต่ละปี เป้า 31.2% อิงผลปี 2025','Compare January through September each year. The target uses the 2025 share.'))+
+ hint(L('เราเก็บข้อมูลไตรมาส 4 ปี 2026 ไว้ทดสอบโมเดล DS514 จึงเทียบการส่งช่วง ม.ค.–ก.ย. ทุกปี ส่วนเป้ารายได้วัดทั้งปี เป้า 31.2% อิงผลปี 2025','We reserved Q4 2026 for DS514 model testing, so we compare January–September deliveries across years. The revenue target covers the full year. The target uses the 2025 share.'))+
  p(L('ติดตาม Return rate รายเดือนหลังครบกำหนดคืนสินค้า ช่วง ม.ค.–ก.ย. 2026 มีการคืนอย่างน้อยหนึ่งชิ้นใน 144 จาก 384 ออเดอร์ Marketplace (37.5%)','Monitor return rates monthly after the return window closes. In Jan–Sep 2026, 144 of 384 Marketplace orders had a return (37.5%).'))+
  h(L('เงื่อนไขด้านกำไร','Profit checks'))+
  p(L(`ตรวจ Gross margin ทุกไตรมาส ใช้กำไรขั้นต้นหารด้วยรายได้สุทธิ เกณฑ์ ${pct(y26.margin)} อิงผลทั้งร้านปี 2026`,`Check company gross margin quarterly. Divide gross profit by net revenue. The ${pct(y26.margin)} floor uses the 2026 company baseline.`))+
