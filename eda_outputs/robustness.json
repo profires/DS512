@@ -1,5 +1,5 @@
 {
- "results_sha": "d779f37d923f43a961020b061e40dcacf2832ff5c43e9d7c8a393fb52747b6c7",
+ "results_sha": "75b81abbd3e130b9eb2e147436fd29e6a667f195ea750fde5439eb82d812d94e",
  "draws": 10000,
  "seed": 2026,
  "composition": {
@@ -453,13 +453,13 @@
    "P2": {
     "effect_all": 22.31,
     "effect_typical": 22.05,
-    "p_holm_typical": 0.006555416348947851,
+    "p_holm_typical": 0.007866499618737421,
     "status": "holds"
    },
    "P3": {
     "effect_all": 0.2623,
     "effect_typical": 0.2675,
-    "p_holm_typical": 1.7097689819137751e-18,
+    "p_holm_typical": 2.137211227392219e-18,
     "status": "holds"
    },
    "P4": {
@@ -471,13 +471,13 @@
    "P5": {
     "effect_all": 0.3246,
     "effect_typical": 0.3421,
-    "p_holm_typical": 2.5994791470145184e-21,
+    "p_holm_typical": 3.177141179684412e-21,
     "status": "holds"
    },
    "P6": {
     "effect_all": 0.2396,
     "effect_typical": 0.2442,
-    "p_holm_typical": 3.9532381114988294e-14,
+    "p_holm_typical": 5.270984148665106e-14,
     "status": "holds"
    },
    "P7": {
@@ -489,19 +489,19 @@
    "P8": {
     "effect_all": -0.2321,
     "effect_typical": -0.2408,
-    "p_holm_typical": 4.5614329911073776e-15,
+    "p_holm_typical": 5.864699559995199e-15,
     "status": "holds"
    },
    "F1": {
     "effect_all": 0.3941,
     "effect_typical": 0.4096,
-    "p_holm_typical": 1.7029855027911326e-28,
+    "p_holm_typical": 2.0126192305713383e-28,
     "status": "holds"
    },
    "F2": {
     "effect_all": 0.5899,
     "effect_typical": 0.5965,
-    "p_holm_typical": 4.262650152479403e-24,
+    "p_holm_typical": 5.115180182975284e-24,
     "status": "holds"
    },
    "F3": {
@@ -509,6 +509,18 @@
     "effect_typical": 0.0425,
     "p_holm_typical": 1.0,
     "status": "inconclusive"
+   },
+   "F4": {
+    "effect_all": 10.180566499895294,
+    "effect_typical": 12.27632810069661,
+    "p_holm_typical": 0.0020997900209979003,
+    "status": "holds"
+   },
+   "F5": {
+    "effect_all": 4.000421501243084,
+    "effect_typical": 5.649489835997523,
+    "p_holm_typical": 0.0224977502249775,
+    "status": "holds"
    }
   },
   "retest": {
@@ -561,7 +573,7 @@
      "Website": -7.46
     },
     "question": "The same customers shifted between channels",
-    "p_holm": 0.006555416348947851,
+    "p_holm": 0.007866499618737421,
     "effect_ok": true,
     "holds": true
    },
@@ -578,7 +590,7 @@
      "0.2": 7.1838
     },
     "question": "Discount is positively associated with units",
-    "p_holm": 1.7097689819137751e-18,
+    "p_holm": 2.137211227392219e-18,
     "effect_ok": true,
     "holds": true
    },
@@ -618,7 +630,7 @@
      "13": 0.3333
     },
     "question": "Slower deliveries are returned more",
-    "p_holm": 2.5994791470145184e-21,
+    "p_holm": 3.177141179684412e-21,
     "effect_ok": true,
     "holds": true
    },
@@ -633,7 +645,7 @@
      "Website": 0.0728
     },
     "question": "Return rates differ by channel",
-    "p_holm": 3.9532381114988294e-14,
+    "p_holm": 5.270984148665106e-14,
     "effect_ok": true,
     "holds": true
    },
@@ -674,7 +686,7 @@
      "0.2": 1722.0279
     },
     "question": "Discount is negatively associated with profit per unit",
-    "p_holm": 4.5614329911073776e-15,
+    "p_holm": 5.864699559995199e-15,
     "effect_ok": true,
     "holds": true
    },
@@ -694,7 +706,7 @@
      "1": 0.4211
     },
     "question": "Returns jump past a delivery cutoff",
-    "p_holm": 1.7029855027911326e-28,
+    "p_holm": 2.0126192305713383e-28,
     "effect_ok": true,
     "holds": true
    },
@@ -709,7 +721,7 @@
     },
     "rise_points": 58.55,
     "question": "Marketplace delivery got slower",
-    "p_holm": 4.262650152479403e-24,
+    "p_holm": 5.115180182975284e-24,
     "effect_ok": true,
     "holds": true
    },
@@ -726,6 +738,38 @@
     "p_holm": 1.0,
     "effect_ok": false,
     "holds": false
+   },
+   "F4": {
+    "n": 208,
+    "effect": 12.27632810069661,
+    "p": 0.00029997000299970003,
+    "ci95": [
+     5.947954712425187,
+     19.132971122941893
+    ],
+    "draws": 10000,
+    "units": "pp",
+    "sampling_unit": "customer",
+    "question": "Marketplace loss rate rose",
+    "p_holm": 0.0020997900209979003,
+    "effect_ok": true,
+    "holds": true
+   },
+   "F5": {
+    "n": 208,
+    "effect": 5.649489835997523,
+    "p": 0.0044995500449955,
+    "ci95": [
+     1.8851928951799233,
+     9.548430644236621
+    ],
+    "draws": 10000,
+    "units": "pp",
+    "sampling_unit": "customer",
+    "question": "Within exceeds mix",
+    "p_holm": 0.0224977502249775,
+    "effect_ok": true,
+    "holds": true
    }
   }
  },

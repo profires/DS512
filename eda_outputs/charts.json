@@ -1,4 +1,116 @@
 {
+ "descriptive": {
+  "A": {
+   "F4": {
+    "2025": {
+     "Marketplace": {
+      "orders": 122,
+      "returned": 20,
+      "return_rate": 0.16393442622950818,
+      "loss_rate": 0.04878539423848749,
+      "sales_share": 0.33533020274699527
+     },
+     "Store": {
+      "orders": 89,
+      "returned": 5,
+      "return_rate": 0.056179775280898875,
+      "loss_rate": 0.017823438483437037,
+      "sales_share": 0.30550994271157883
+     },
+     "Website": {
+      "orders": 109,
+      "returned": 10,
+      "return_rate": 0.09174311926605505,
+      "loss_rate": 0.05033901912776406,
+      "sales_share": 0.35915985454142596
+     }
+    },
+    "2026": {
+     "Marketplace": {
+      "orders": 210,
+      "returned": 80,
+      "return_rate": 0.38095238095238093,
+      "loss_rate": 0.22201310455641032,
+      "sales_share": 0.6337865873721796
+     },
+     "Store": {
+      "orders": 57,
+      "returned": 2,
+      "return_rate": 0.03508771929824561,
+      "loss_rate": 0.007584534438754398,
+      "sales_share": 0.18101149055600613
+     },
+     "Website": {
+      "orders": 54,
+      "returned": 9,
+      "return_rate": 0.16666666666666666,
+      "loss_rate": 0.04337535253069358,
+      "sales_share": 0.18520192207181424
+     }
+    }
+   },
+   "F5": {
+    "within": 7.955284119578386,
+    "mix": 3.0677964637317476,
+    "change": 11.02308058331013
+   }
+  },
+  "B": {
+   "F4": {
+    "2025": {
+     "Marketplace": {
+      "orders": 131,
+      "returned": 26,
+      "return_rate": 0.1984732824427481,
+      "loss_rate": 0.07456566802657105,
+      "sales_share": 0.36784913665439906
+     },
+     "Store": {
+      "orders": 101,
+      "returned": 8,
+      "return_rate": 0.07920792079207921,
+      "loss_rate": 0.02941251917390797,
+      "sales_share": 0.30068500661747444
+     },
+     "Website": {
+      "orders": 99,
+      "returned": 7,
+      "return_rate": 0.0707070707070707,
+      "loss_rate": 0.043078770191172455,
+      "sales_share": 0.3314658567281265
+     }
+    },
+    "2026": {
+     "Marketplace": {
+      "orders": 174,
+      "returned": 64,
+      "return_rate": 0.367816091954023,
+      "loss_rate": 0.1763713330255242,
+      "sales_share": 0.5565704760720631
+     },
+     "Store": {
+      "orders": 50,
+      "returned": 7,
+      "return_rate": 0.14,
+      "loss_rate": 0.07827350942124356,
+      "sales_share": 0.19845291689299424
+     },
+     "Website": {
+      "orders": 64,
+      "returned": 7,
+      "return_rate": 0.109375,
+      "loss_rate": 0.02860578871014352,
+      "sales_share": 0.24497660703494253
+     }
+    }
+   },
+   "F5": {
+    "within": 5.507834276074539,
+    "mix": 1.5074127748314556,
+    "change": 7.015247050906003
+   }
+  }
+ },
  "migration": {
   "A": {
    "moved": {

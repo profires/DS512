@@ -23,7 +23,7 @@ nav a:hover,nav a:focus-visible{background:var(--wash)}
 b{display:block;font-size:clamp(21px,3vw,29px);color:var(--ink);line-height:1.35;margin-bottom:5px}
 small{color:var(--muted);font-size:17px}
 i{font:28px sans-serif}
-footer{font-size:16px;justify-content:space-between}
+footer{flex-wrap:wrap;font-size:16px;justify-content:space-between}
 </style>
 </head>
 <body>
@@ -36,7 +36,7 @@ footer{font-size:16px;justify-content:space-between}
 <a href="eda_page.html"><strong>02</strong><span><b>Exploratory Data Analysis (EDA)</b><small data-en="Compare channels, follow returning customers and see how delivery times relate to returns.">เปรียบเทียบช่องทางขาย ติดตามลูกค้าเดิม และดูความสัมพันธ์ระหว่างเวลาส่งกับการคืนสินค้า</small></span><i aria-hidden="true">→</i></a>
 </nav>
 </main>
-<footer><a href="https://github.com/profires/DS512#readme" data-en="Article and code on GitHub">อ่านบทความและดูโค้ดบน GitHub</a><a href="presentation/DS512-513-EDA-24.pptx" download data-en="Download PowerPoint">ดาวน์โหลด PowerPoint</a></footer>
+<footer><a href="https://github.com/profires/DS512#readme" data-en="Article and code on GitHub">อ่านบทความและดูโค้ดบน GitHub</a><a href="presentation/DS512-513-EDA-24.pptx" download data-en="DS512 with audio">DS512 พร้อมเสียง</a><a href="presentation/DS512-514-Full.pptx" download>DS512–514 Full</a><a href="presentation/DS512-514-Live.pptx" download>DS512–514 Live</a></footer>
 <script>
 const labels=document.querySelectorAll('[data-en]'),buttons=document.querySelectorAll('button');
 labels.forEach(el=>el.dataset.th=el.textContent);

@@ -1,14 +1,16 @@
 {
  "questions_sha": "c3b9cf713e353506ff0270fabd49f11acb50e03029a82a12e959c915873e3a23",
- "followups_sha": "8ff306440a07ac288145c8c207684319b524ae66dc7a0dc1f2bc19177c8635f8",
- "rules_sha": "31463e3d57ac94734883239de61669591a0cd5dabce17159e7695f98c973c24e",
- "explore_sha": "768f96b7e723974a08aa4dc3f7a0b862997a56f9806109c1655d3448ccdd599d",
+ "followups_sha": "ebb0769a53bca1df948510c2d9af173e5b44d8505f6e7e29011680e0f1fef0c5",
+ "rules_sha": "a8ea1a66d85a2917610e84667b30ff7557dcc688862b80864603701fa6b2c815",
+ "explore_sha": "bd2ea0968162946977e8c2df575225c7c00b2eae08995e58cdcb2775b62f1abe",
  "cutoff": 8,
- "holm_family": 11,
+ "holm_family": 13,
  "followups": [
   "F1",
   "F2",
-  "F3"
+  "F3",
+  "F4",
+  "F5"
  ],
  "tests_B": {
   "P1": {
@@ -60,7 +62,7 @@
     "Website": -6.71
    },
    "question": "The same customers shifted between channels",
-   "p_holm": 0.00425340359029136,
+   "p_holm": 0.005954765026407904,
    "effect_ok": true,
    "holds": true
   },
@@ -77,7 +79,7 @@
     "0.2": 7.4368
    },
    "question": "Discount is positively associated with units",
-   "p_holm": 3.838932715136107e-18,
+   "p_holm": 4.798665893920133e-18,
    "effect_ok": true,
    "holds": true
   },
@@ -117,7 +119,7 @@
     "13": 0.3333
    },
    "question": "Slower deliveries are returned more",
-   "p_holm": 1.8875244406635337e-19,
+   "p_holm": 2.306974316366541e-19,
    "effect_ok": true,
    "holds": true
   },
@@ -132,7 +134,7 @@
     "Website": 0.08
    },
    "question": "Return rates differ by channel",
-   "p_holm": 6.960178012105956e-14,
+   "p_holm": 9.280237349474608e-14,
    "effect_ok": true,
    "holds": true
   },
@@ -173,7 +175,7 @@
     "0.2": 1936.2964
    },
    "question": "Discount is negatively associated with profit per unit",
-   "p_holm": 2.669137278822536e-14,
+   "p_holm": 3.431747929914689e-14,
    "effect_ok": true,
    "holds": true
   },
@@ -193,7 +195,7 @@
     "1": 0.416
    },
    "question": "Returns jump past a delivery cutoff",
-   "p_holm": 7.326493959437633e-27,
+   "p_holm": 8.658583770244475e-27,
    "effect_ok": true,
    "holds": true
   },
@@ -208,7 +210,7 @@
    },
    "rise_points": 57.78,
    "question": "Marketplace delivery got slower",
-   "p_holm": 6.837149143263098e-24,
+   "p_holm": 8.204578971915717e-24,
    "effect_ok": true,
    "holds": true
   },
@@ -224,6 +226,38 @@
    "question": "Returns rose even on fast deliveries",
    "p_holm": 1.0,
    "effect_ok": false,
+   "holds": false
+  },
+  "F4": {
+   "n": 208,
+   "effect": 10.180566499895294,
+   "p": 0.0082991700829917,
+   "ci95": [
+    2.580196815388572,
+    17.87747531308214
+   ],
+   "draws": 10000,
+   "units": "pp",
+   "sampling_unit": "customer",
+   "question": "Marketplace loss rate rose",
+   "p_holm": 0.049795020497950204,
+   "effect_ok": true,
+   "holds": true
+  },
+  "F5": {
+   "n": 208,
+   "effect": 4.000421501243084,
+   "p": 0.08869113088691132,
+   "ci95": [
+    -0.5527383811699007,
+    8.601156194923247
+   ],
+   "draws": 10000,
+   "units": "pp",
+   "sampling_unit": "customer",
+   "question": "Within exceeds mix",
+   "p_holm": 0.4434556544345566,
+   "effect_ok": true,
    "holds": false
   }
  },
@@ -399,6 +433,30 @@
     "2025": 0.0829,
     "2026": 0.1212
    }
+  },
+  "F4": {
+   "n": 203,
+   "effect": 17.322771031792293,
+   "p": 9.999000099990002e-05,
+   "ci95": [
+    10.873208370017275,
+    23.871975342655613
+   ],
+   "draws": 10000,
+   "units": "pp",
+   "sampling_unit": "customer"
+  },
+  "F5": {
+   "n": 203,
+   "effect": 4.8874876558466465,
+   "p": 0.013798620137986202,
+   "ci95": [
+    1.2070325032117346,
+    8.983923174057427
+   ],
+   "draws": 10000,
+   "units": "pp",
+   "sampling_unit": "customer"
   }
  },
  "tests_B_order_ids": [

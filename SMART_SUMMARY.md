@@ -4,13 +4,13 @@
 
 Uses only the trigger: company totals the business already knows.
 
-> By 31 March 2027, find which parts of net revenue (customers, orders per customer, average order, kept share) explain the 2026 fall from 4,332,182 to 3,827,400 THB (−11.7%), and propose at least one lever the business controls that recovers at least a third of that loss (≈ 168,000 THB a year) in 2027.
+> By 31 March 2027, find which parts of net revenue (customers, orders per customer, average order, kept share) explain the 2026 fall from 4,332,182 to 3,827,400 THB (−11.7%), and propose at least one lever the business controls that recovers at least 168,000 THB a year (about one third of the decline) in 2027.
 
 | | Pre-EDA |
 |---|---|
 | Specific | Explain the 2026 fall; find a controllable lever |
-| Measurable | Main KPI is net revenue; ≥ 1 confirmed lever worth ≥ 168K THB a year |
-| Achievable | A third, not all: margin held near 42%, so this is not a crisis |
+| Measurable | Main KPI is net revenue; ≥ 1 proposed lever worth ≥ 168K THB a year |
+| Achievable | Evaluate one controllable action against the sales base |
 | Relevant | Net revenue is the company's top-line problem |
 | Time-bound | Analysis by Q1 2027; recovery over 2027 |
 
@@ -18,7 +18,7 @@ The one-third threshold was set before the analysis, not tuned to the result.
 
 ## 2. What the two samples tell us
 
-P1–P8 started with the customer journey. Half A suggested F1–F3. Half B supported P2, P3, P5, P6, P8, F1 and F2 after Holm adjustment and the effect thresholds. Gross order value is measured before returns. The paired channel shift and delivery slowdown compare Jan–Sep 2025 with Jan–Sep 2026.
+P1–P8 started with the customer journey. The revised classroom design links A to F1–F5 using previously explored data. Half B supported P2, P3, P5, P6, P8, F1, F2 and F4 after Holm adjustment and the effect thresholds. Gross order value is measured before returns. The paired channel shift and delivery slowdown compare Jan–Sep 2025 with Jan–Sep 2026.
 
 | Jan–Sep comparison | A | B | A+B |
 |---|---:|---:|---:|
@@ -28,9 +28,19 @@ P1–P8 started with the customer journey. Half A suggested F1–F3. Half B supp
 
 The customer bootstrap puts the A minus B difference in loss-rate changes at 4.0 points (95% interval −2.3 to 10.2). Both groups deteriorated. The mix of other drivers differs. The pooled log decomposition attributes ฿307,827 of ฿657,935 to kept share, the largest single component.
 
-## 3. Final SMART objective
+F4 narrowly passed (Holm p = 0.0498). The larger within-channel estimate in B (79%) does not establish a difference from mix (F5 Holm p = 0.4435). The delivery pilot follows P5, F1 and F2.
+
+## 3. Post-EDA SMART objective
 
 By 31 December 2027, Marketplace and Logistics aim to cut the share of Marketplace orders taking at least 8 days from 91.4% to at most 31.2%, targeting at least ฿168,000 in additional annual net revenue while keeping quarterly company gross margin at or above 41.9%.
+
+| | Post-EDA |
+|---|---|
+| Specific | Marketplace and Logistics reduce deliveries taking at least eight days |
+| Measurable | Reduce their share from 91.4% to at most 31.2% |
+| Achievable | Pilot the 2025 benchmark in comparable areas |
+| Relevant | Aim for ฿168,000 additional annual net revenue with gross margin ≥ 41.9% each quarter |
+| Time-bound | Evaluate by 31 December 2027 |
 
 Compare Jan–Sep 2027 with Jan–Sep 2026. Monitor the monthly Marketplace order return rate after the return window closes. In Jan–Sep 2026, 144 of 384 orders had a return (37.5%). Estimate annual impact by multiplying the difference in net revenue per randomized order by expected annual orders receiving faster service in qualifying areas. Report realized gains separately.
 

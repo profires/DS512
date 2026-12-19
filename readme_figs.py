@@ -169,3 +169,37 @@ ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(100))
 ax.set_xticks(xs)
 ax.set_xlabel(label("สัดส่วนของส่วนต่างที่ลดได้","Share of loss-rate gap closed"))
 save(fig,"fig9_opportunity.png")
+
+# Show A for discovery. Compare A and B only after the test table.
+channels = ["Marketplace", "Website", "Store"]
+desc = C["descriptive"]
+for field, title, name in [
+    ("return_rate", label("ออเดอร์ที่คืนอย่างน้อยหนึ่งชิ้น / ออเดอร์ทั้งหมด", "Orders with a return / orders"), "fig10_returns_yoy.png"),
+    ("loss_rate", label("มูลค่าคืน / ยอดขายก่อนหักคืน", "Returned value / gross sales"), "fig11_loss_yoy.png"),
+]:
+    fig, ax = plt.subplots(figsize=(9, 3.6))
+    for offset, year, color in [(-.18, "2025", TEAL), (.18, "2026", RUST)]:
+        vals = [desc["A"]["F4"][year][ch][field] for ch in channels]
+        rects = ax.bar(np.arange(3) + offset, vals, width=.35, label=year, color=color)
+        ax.bar_label(rects, labels=[f"{v:.1%}" for v in vals], padding=3)
+    ax.set_xticks(range(3), channels)
+    ax.set_ylim(0, .46 if field == "return_rate" else .28)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
+    ax.legend(ncols=2, frameon=False)
+    ax.set_title(label("F4   กลุ่ม A   ม.ค.–ก.ย.   ", "F4   A   Jan–Sep   ") + title, weight="bold")
+    save(fig, name)
+
+fig, ax = plt.subplots(figsize=(9, 2.9))
+for j, key in enumerate(("B", "A")):
+    f = desc[key]["F5"]
+    for part, start, color, title in [
+        ("within", 0, TEAL, "Within-channel"), ("mix", f["within"], "#385F89", "Channel mix")]:
+        ax.barh(j, f[part], left=start, height=.57, color=color, label=title if not j else None)
+        ax.text(start + f[part]/2, j, f'{f[part]:.2f}', color="white", ha="center", va="center", weight="bold")
+    ax.text(f["change"]+.15, j, f'+{f["change"]:.2f} pp', va="center")
+ax.set_yticks([0,1], ["B","A"])
+ax.set_xlim(0,13.5)
+ax.set_xticks([])
+ax.legend(loc="upper center", bbox_to_anchor=(.5, .03), ncols=2, frameon=False)
+ax.set_title(label("F5   ส่วนที่ทำให้สัดส่วนมูลค่าคืนเพิ่มขึ้น (จุดเปอร์เซ็นต์)   ม.ค.–ก.ย. 2025 เทียบ 2026", "F5   Change in revenue loss rate (pp)   Jan–Sep 2025 vs 2026"), weight="bold")
+save(fig, "fig12_within_mix.png")

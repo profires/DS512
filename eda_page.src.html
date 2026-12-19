@@ -110,7 +110,9 @@ function render(){
  P8:L('ส่วนลดที่มากขึ้นสัมพันธ์กับกำไรต่อชิ้นที่ลดลงไหม','Are larger discounts associated with lower profit per unit?'),
  F1:L(`อัตราคืนสูงขึ้นตั้งแต่วันที่ ${R.cutoff} ไหม`,`Does the return rate rise at day ${R.cutoff}?`),
  F2:L('ปี 2026 Marketplace มีสัดส่วนออเดอร์ที่ส่งช้าเพิ่มขึ้นจากปี 2025 ไหม','Did the slow share on Marketplace rise from 2025 to 2026?'),
- F3:L('ในกลุ่มส่งเร็ว อัตราคืนปี 2026 สูงกว่าปี 2025 ไหม','Among fast deliveries, did returns rise from 2025 to 2026?')};
+ F3:L('ในกลุ่มส่งเร็ว อัตราคืนปี 2026 สูงกว่าปี 2025 ไหม','Among fast deliveries, did returns rise from 2025 to 2026?'),
+ F4:L('Marketplace เสียมูลค่าต่อยอดขายเพิ่มขึ้นไหม','Did the Marketplace loss rate increase?'),
+ F5:L('ผลภายในช่องทางมากกว่าผลจากสัดส่วนยอดขายไหม','Does the within-channel effect exceed the mix effect?')};
  const questions=ids=>table(['ID',L('คำถาม','Question')],ids.map(k=>[k,Q[k]]),true);
  const cut=R.cutoff,fast=L(`ต่ำกว่า ${cut} วัน`,`Under ${cut} days`),slow=L(`ตั้งแต่ ${cut} วัน`,`${cut}+ days`);
  const branches=t=>Object.values(t.branches).map((v,i)=>[names[i],v,i===3]);
@@ -120,7 +122,8 @@ function render(){
  <div class="balance" aria-hidden="true"><span style="flex:${gross}"></span><span style="flex:${returned}"></span></div>
  <div class="keys"><div><strong>${money(gross)}</strong>${L('ยอดขายก่อนหักคืนลดลง','Lower sales before returns')}</div><div><strong>${money(returned)}</strong>${L('มูลค่าสินค้าที่คืนเพิ่มขึ้น','Higher value of returns')}</div></div></figure>`+
  p(L('การคืนสินค้าคิดเป็นกว่าครึ่งของรายได้ที่หายไป ทำไมลูกค้าถึงคืนสินค้ามากขึ้น ร้านแก้ตรงไหนได้บ้าง','Higher returns account for more than half of the annual loss. Why did customers return more, and where could the store intervene?'))+
- note(L(`<b>SMART objective</b> ภายในมีนาคม 2027 หาวิธีเพิ่มรายได้สุทธิอย่างน้อย ${money(goal)} ต่อปี คิดเป็นประมาณหนึ่งในสามของรายได้ที่หายไป`,`<b>SMART objective</b> By March 2027, identify an action worth at least ${money(goal)} a year, about a third of the loss.`))+
+ table(['SMART','Pre-EDA Objective'],["S   Specific", "M   Measurable", "A   Achievable", "R   Relevant", "T   Time-bound"].map((k,i)=>[k,L(["แยกสาเหตุที่รายได้ลดลงจากลูกค้า ความถี่ ยอดต่อครั้ง และการคืน", "เสนออย่างน้อย 1 วิธีที่มีโอกาสเพิ่มรายได้สุทธิ 168,000 บาทต่อปี", "เลือกสิ่งที่ร้านปรับเองได้ แล้วประเมินขนาดผลจากยอดขายจริง", "มุ่งกู้รายได้ราวหนึ่งในสามของ 504,782 บาทที่หายไป", "เสนอแผนภายใน 31 มี.ค. 2027 และวัดผลรายได้ในปี 2027"][i],["Break down the decline by customers, order frequency, order value and returns.", "Propose at least one way to recover ฿168,000 in annual net revenue.", "Estimate the opportunity for an action the shop controls.", "Aim to recover about a third of the ฿504,782 lost.", "Propose by 31 March 2027 and measure the 2027 outcome."][i])]))+
+ p(L('เรารู้ยอดที่หายไป แต่ยังไม่รู้ว่าควรแก้อะไร จึงตั้ง P1–P8 เพื่อดูว่าใครซื้อ ซื้อบ่อยแค่ไหน ใช้เงินเท่าไร คืนสินค้าเมื่อใด และส่วนลดมีผลต่อกำไรอย่างไร','The shortfall motivates P1–P8. Who buys, how often, how much do they spend, when do they return goods, and how do discounts relate to profit?'))+
  inline(L('ดูยอดขายทั้งปี','Annual sales breakdown'),table([L('ปี','Year'),'Gross sales',L('ยอดคืน','Returns'),'Net revenue','Margin'],X.company_totals.map(y=>[y.year,money(y.gross),money(y.gross-y.net),money(y.net),pct(y.margin)]))));
  step('data',L('ข้อมูล','Data'),L('หนึ่งแถวแทนอะไร','What does one row represent?'),
  p(L('เราใช้ข้อมูลจำลองของร้านค้าออนไลน์ ปี 2024–2026 ร้านขายผ่าน Marketplace, Website และ Store','The synthetic store dataset covers 2024–2026. Customers buy through Marketplace, Website and Store.'))+
@@ -276,6 +279,23 @@ function render(){
    p(L(`Website มีลูกค้าเปลี่ยนไปใช้ Marketplace ${m.Website.Marketplace} จาก ${left[1]} คน (${pct(m.Website.Marketplace/left[1])}) ส่วน Store มี ${m.Store.Marketplace} จาก ${left[2]} คน (${pct(m.Store.Marketplace/left[2])})`,`From Website, ${m.Website.Marketplace} of ${left[1]} customers switched to Marketplace (${pct(m.Website.Marketplace/left[1])}). From Store, ${m.Store.Marketplace} of ${left[2]} switched (${pct(m.Store.Marketplace/left[2])}).`))+
    hint(L('ตัวเลขในกราฟนับคน ลูกค้าแต่ละคนมีน้ำหนักเท่ากัน','These charts count people. Each customer has equal weight.'))
  }
+ function descriptive(k){
+  const {F4:y,F5:w}=C.descriptive[k];
+  const rows=['Marketplace','Website','Store'].map(ch=>[ch,...['return_rate','loss_rate','sales_share'].map(m=>[2025,2026].map(yr=>pct(y[yr][ch][m])).join(' → '))]);
+  return finding(k,'F4',
+   hint(L('P6 นำมาสู่ F4 โดยทดสอบผลต่างมูลค่าคืนต่อยอดขายของ Marketplace อัตราคืนต่อออเดอร์ช่วยอธิบายประกอบ','P6 motivates F4. The test uses the change in Marketplace returned value per baht of sales. Order return rates provide context.'))+
+   p(L('P6 บอกว่าใครคืนบ่อย แต่รายได้เปลี่ยนไปจากปีก่อน เราจึงเทียบ ม.ค.–ก.ย. 2025 → 2026 ทั้งจำนวนออเดอร์ที่คืนต่อออเดอร์ทั้งหมด และมูลค่าคืนต่อยอดขายก่อนหักคืน','P6 compares channels. To understand the year-on-year change, compare Jan–Sep 2025 → 2026 using returned orders per order and returned value per baht of sales before returns.'))+
+   table([L('ช่องทาง','Channel'),L('อัตราคืน','Order return rate'),L('มูลค่าคืน / ยอดขาย','Returned value / sales'),L('สัดส่วนยอดขาย','Sales share')],rows),
+   L('Website คืนบ่อยขึ้นแต่เสียมูลค่าต่อยอดขายน้อยลง ส่วน Marketplace เพิ่มทั้งสองตัวและมีสัดส่วนยอดขายสูงขึ้น','Website returns became more frequent but fell as a share of sales value. Both measures rose on Marketplace, which also gained sales share.'))+
+   finding(k,'F5',
+   bars([[L('ภายในช่องทาง','Within-channel'),w.within],[L('สัดส่วนยอดขาย','Channel mix'),w.mix]],v=>fmt(v,2)+' pp',9),
+   L('รวมเพิ่ม '+fmt(w.change,2)+' จุดเปอร์เซ็นต์ (pp) ส่วนภายในช่องทางคิดเป็น '+fmt(100*w.within/w.change)+'% ของการเพิ่มนี้','The total rose by '+fmt(w.change,2)+' percentage points (pp). Within-channel changes account for '+fmt(100*w.within/w.change)+'% of this rise.'))+
+   hint(L('ใช้ค่าเฉลี่ยสองปีเป็นน้ำหนัก ส่วนแรกคูณผลต่างมูลค่าคืนต่อยอดขายด้วยสัดส่วนยอดขายเฉลี่ย ส่วนหลังคูณผลต่างสัดส่วนยอดขายด้วยมูลค่าคืนต่อยอดขายเฉลี่ย แล้วรวมทุกช่องทาง ปัดเศษแต่ละค่าแยกกัน','Sum each channel’s change in returned value per baht weighted by its average sales share. For mix, weight the change in sales share by the average returned value per baht. Both averages use the two periods. Values are rounded separately.'))+
+   (k==='A'?p(L('P2 บอกว่าลูกค้าเดิมย้ายช่องทาง ส่วน F5 วัดจากยอดขายทุกคน เราจะตรวจว่าผลภายในช่องทางลบผลจากสัดส่วนยอดขายมากกว่าศูนย์ไหม','P2 tracks customer movement. F5 uses all sales and tests whether within minus mix is positive.')):
+    table(['ID',L('ผลต่าง (จุดเปอร์เซ็นต์)','Effect (pp)'),'95% CI','Holm p'],['F4','F5'].map(id=>[id,fmt(T[id].effect,2),T[id].ci95.map(x=>fmt(x,2)).join(' – '),fmt(T[id].p_holm,4)]))+
+    p(L('F4 ผ่านเฉียดเกณฑ์ ส่วน F5 แม้แบ่งได้ 79% กับ 21% แต่ช่วงความเชื่อมั่นของผลต่างคร่อมศูนย์ เมื่อตัดออเดอร์มูลค่าสูงออก F5 เปลี่ยนเป็นผ่าน จึงยึดผลหลักที่รวมทุกออเดอร์','F4 narrowly passes. For F5, despite the 79% and 21% estimates, the interval crosses zero. F5 passes only after excluding large orders. Keep the full sample as primary.'))+
+    p(L('ทำไมเลือกทดลองลด Delivery Days? P6 และ F4 ชี้ไปที่ Marketplace ส่วน P5 และ F1 พบว่ากลุ่มรอนานคืนบ่อยกว่า และ F2 พบว่าสัดส่วนกลุ่มนี้เพิ่มขึ้น ร้านจึงทดลองลดเวลาส่งและวัดผลจริงได้','Why pilot faster delivery? P6 and F4 point to Marketplace. P5 and F1 link long waits to returns. F2 shows that long waits became more common. A pilot can measure the impact.')));
+ }
  function evidence(k){
   const v=k==='A'?E:T;
   const chart=(id,field,label,format,max,rename=x=>x)=>comparison(k,label,Object.keys(E[id][field]).map(x=>[rename(x),E[id][field][x],k==='B'?T[id][field][x]:null]),format,max);
@@ -294,6 +314,7 @@ function render(){
     L('กำไรต่อชิ้นลดลงเมื่อส่วนลดสูงขึ้น กำไรต่อออเดอร์ขึ้นลงตามระดับส่วนลด กราฟแรกใช้กำไรรวมหารจำนวนชิ้น P8 ใช้กำไรต่อชิ้นของแต่ละออเดอร์','Profit per unit falls with larger discounts. Profit per order varies. The first chart divides total profit by units. P8 uses unit profit within each order.'))+
    finding(k,'P6',chart('P6','rates',L('อัตราคืนต่อออเดอร์','Order return rate'),pct,.30),
     L(`Marketplace มีอัตราคืนสูงสุดที่ ${pct(v.P6.rates.Marketplace)}`,`Marketplace has the highest order return rate at ${pct(v.P6.rates.Marketplace)}.`))+
+
    finding(k,'P2',migration,
     L(`สัดส่วนลูกค้าที่ใช้ Marketplace เป็นช่องทางหลักเพิ่มขึ้น ${fmt(shift,1)} จุดเปอร์เซ็นต์ <a href="#switchers">ดูยอดซื้อและการคืนสินค้าในขั้นที่ 13</a>`,`Marketplace’s share of these customers rose ${fmt(shift,1)} percentage points. <a href="#switchers">See spending and returns in step 13.</a>`));
  }
@@ -311,26 +332,27 @@ function render(){
  step('relations',L('ความสัมพันธ์','Relationships'),L('จากคำถามทั้งแปดข้อ ทำไมจึงตามดูเวลาส่ง','Why focus on delivery time?'),
  p(L('เราตั้งคำถามทั้งแปดข้อไว้ก่อนสำรวจ A เริ่มจากความถี่ซื้อ ยอดต่อออเดอร์ และหมวดสินค้า แล้วดูว่าส่วนลดแลกมากับกำไรต่อชิ้นที่ลดลงหรือไม่','All eight questions preceded exploration. Start with frequency, order value and categories, then examine the trade-off between units sold and profit per unit.'))+
  evidence('A')+
- p(L('ส่วนลดสัมพันธ์กับจำนวนชิ้นและกำไร แต่ใน A รายได้ลดลงมากที่สุดจากส่วนที่เสียไปกับการคืน เราจึงตามลูกค้าที่เปลี่ยนช่องทางหลักเพื่อดูว่าการคืนเปลี่ยนไปพร้อมกันหรือไม่','Discounts relate to units and profit. Returns account for the biggest part of the decline in A, so we followed customers who changed channels.'))+
+ p(L('P2 บอกว่าลูกค้าเดิมย้ายไปไหน แต่ยังสรุปไม่ได้ว่าการย้ายทำให้คืนมากขึ้น เราจึงดูว่าคนกลุ่มนี้เจออะไรเมื่อสั่งสินค้า','P2 tracks where customers moved. To explore what accompanied the change, we examined their orders.'))+
  p(L(`ลูกค้า 45 คนที่ย้ายเข้า Marketplace คืนสินค้า 4 จาก 84 ออเดอร์ในปี 2025 และ 37 จาก 101 ในปี 2026 ในจำนวน 37 ออเดอร์นั้น ${C.moved_slow_returns_A} ออเดอร์สั่งผ่าน Marketplace และรออย่างน้อย 8 วัน ตัวเลขนี้อธิบายย้อนหลังด้วยจุดแบ่งของ A เราต้องเทียบกับออเดอร์ที่ไม่คืนด้วย`,`Among 45 customers moving to Marketplace, returns rose from 4 of 84 orders to 37 of 101. Of those 37, ${C.moved_slow_returns_A} came through Marketplace and took at least eight days, using the cutoff derived in A. We also need the orders without returns.`))+
- p(L('ดูเฉพาะออเดอร์ที่จัดส่งใน A เราจัดกลุ่มตามวันที่ใช้ส่ง แล้วนับออเดอร์ที่มีการคืนในแต่ละกลุ่ม','Group shipped orders in A by delivery time. Within each group, calculate the share with at least one return.'))+finding('A','P5',days('A'),L('นับเฉพาะออเดอร์ที่จัดส่ง','Shipped orders only.'))+
+ p(L('เพื่อให้เห็นทั้งคนที่ย้ายและไม่ได้ย้าย เราดูทุกออเดอร์ที่จัดส่งใน A เราจัดกลุ่มตามวันที่ใช้ส่ง แล้วนับออเดอร์ที่มีการคืนในแต่ละกลุ่ม','Group shipped orders in A by delivery time. Within each group, calculate the share with at least one return.'))+finding('A','P5',days('A'),L('นับเฉพาะออเดอร์ที่จัดส่ง','Shipped orders only.'))+
  p(L(`Decision tree ที่แบ่งเพียงครั้งเดียวเลือกวันที่ ${cut} เป็นจุดตัด ก่อนถึงจุดนี้อัตราคืนอยู่ที่ ${pct(E.F1.rates[0])} ตั้งแต่วันที่ ${cut} ขึ้นไปอัตราคืนอยู่ที่ ${pct(E.F1.rates[1])}`,`A decision tree with one split chose day ${cut} using Gini impurity. The rate was ${pct(E.F1.rates[0])} below the cutoff and ${pct(E.F1.rates[1])} at or above it.`))+
  p(L(`ลองดูเฉพาะ Marketplace อัตราคืนยังต่างกันอยู่ (${pct(E.F1.rates_marketplace[0])} เทียบกับ ${pct(E.F1.rates_marketplace[1])}) เราจึงนำจุดตัดนี้ไปทดสอบต่อ`,`Within Marketplace the gap persists (${pct(E.F1.rates_marketplace[0])} versus ${pct(E.F1.rates_marketplace[1])}). This gives us a cutoff to test.`)));
- step('followups',L('คำถามเพิ่ม','Follow-ups'),L('จากกราฟใน A สู่คำถามใหม่','Three questions from A'),
+ step('followups',L('คำถามเพิ่ม','Follow-ups'),L('จากกราฟใน A สู่คำถามใหม่','Five questions from A'),
  p(L(`เรากำหนดให้การส่งตั้งแต่ ${cut} วันขึ้นไปเป็นการส่งช้า กำหนดนี้ใช้กับ Marketplace และ Website`,`Define slow delivery as ${cut} days or more. This applies to Marketplace and Website orders.`))+
- followCharts('A')+
- note(L('F3 ใช้ช่วงเดียวกับปีที่รายได้ลดลง เราปรับช่วงเปรียบเทียบหลังดู B ครั้งแรก จึงอ่านข้อนี้เป็นผลสำรวจเพิ่มเติม','F3 uses the years of the revenue decline. We revised the period after first reviewing B, so this comparison is exploratory.')));
- const methods=['Kruskal–Wallis','Stuart–Maxwell','Spearman','Kruskal–Wallis','Spearman','χ²','χ²','Spearman','χ²','χ²','χ²'];
- const rules=['η²H ≥ 0.01','|Δ| ≥ 10 pp','ρ ≥ 0.10','η²H ≥ 0.01','ρ ≥ 0.10','V ≥ 0.10','V ≥ 0.10','ρ ≤ −0.10','V ≥ 0.10, Δ ≥ 10 pp','Δ ≥ 20 pp','V ≥ 0.10, Δ > 0'];
+ followCharts('A')+descriptive('A')+
+ note(L('ฉบับปรับปรุงใช้ F1–F5 ในขั้นเดียวกัน ข้อมูล B เคยผ่านการตรวจแล้วก่อนปรับ F3 และเพิ่ม F4–F5 จึงใช้สาธิตการทดสอบตามเกณฑ์ที่กำหนดสำหรับรอบนี้','This revised teaching design groups F1–F5 together. B was viewed before revising F3 and adding F4–F5. This rerun demonstrates the procedure.')));
+ const methods=['Kruskal–Wallis','Stuart–Maxwell','Spearman','Kruskal–Wallis','Spearman','χ²','χ²','Spearman','χ²','χ²','χ²','Customer bootstrap','Customer bootstrap'];
+ const rules=['η²H ≥ 0.01','|Δ| ≥ 10 pp','ρ ≥ 0.10','η²H ≥ 0.01','ρ ≥ 0.10','V ≥ 0.10','V ≥ 0.10','ρ ≤ −0.10','V ≥ 0.10, Δ ≥ 10 pp','Δ ≥ 20 pp','V ≥ 0.10, Δ > 0','Δ > 0 pp','Within − Mix > 0 pp'];
  const ids=Object.keys(Q);
  step('rules',L('เกณฑ์ตัดสิน','Decision rules'),L('เกณฑ์ตรวจผลในกลุ่ม B','Decision rules for B'),
  p(L('แต่ละข้อต้องผ่านสองเกณฑ์ ค่า p หลังปรับด้วย Holm ต้องต่ำกว่า 0.05 ขนาดผลต้องถึงเกณฑ์ในตารางด้วย','Each question must clear two criteria. The Holm-adjusted p-value must be below 0.05. The effect must also reach the threshold below.'))+
  p(L('ใช้ Spearman เมื่อสนใจความสัมพันธ์ตามอันดับ ใช้ Kruskal–Wallis เมื่อเปรียบเทียบการกระจายหลายกลุ่ม ใช้ χ² กับข้อมูลนับ ส่วน Stuart–Maxwell ใช้กับลูกค้าคนเดิมสองช่วงเวลา','Spearman measures rank association. Kruskal–Wallis compares group distributions. χ² compares counts. Stuart–Maxwell compares paired channel shares for the same customers.'))+
- inline(L('ดูเกณฑ์ทั้ง 11 ข้อ','All 11 thresholds'),table(['ID',L('วิธี','Test'),L('ขนาดผลขั้นต่ำ','Threshold')],ids.map((k,i)=>[k,methods[i],rules[i]]))+
- hint(L('pp คือจุดเปอร์เซ็นต์ Δ คือผลต่าง V คือ Cramér’s V ใช้ Holm เพื่อควบคุมโอกาสพบผลบวกลวงจากการทดสอบหลายข้อ','pp means percentage points. Δ is the difference. V is Cramér’s V. Holm controls family-wise error across all 11 tests.')))+
+ p(L('F4 และ F5 สุ่มลูกค้าพร้อมทุกออเดอร์ทั้งสองปี 10,000 รอบ ใช้ Bootstrap สองด้าน ทดสอบผลต่างจากศูนย์ ช่วงความเชื่อมั่น 95% เป็นช่วงรายข้อก่อนปรับ','For F4 and F5, resample customers with all orders across both years 10,000 times. Use two-sided centered bootstrap tests against zero and unadjusted 95% percentile intervals.'))+
+ inline(L('ดูเกณฑ์ทั้ง 13 ข้อ','All 13 thresholds'),table(['ID',L('วิธี','Test'),L('ขนาดผลขั้นต่ำ','Threshold')],ids.map((k,i)=>[k,methods[i],rules[i]]))+
+ hint(L('pp คือจุดเปอร์เซ็นต์ Δ คือผลต่าง V คือ Cramér’s V ใช้ Holm เพื่อควบคุมโอกาสพบผลบวกลวงจากการทดสอบหลายข้อ','pp means percentage points. Δ is the difference. V is Cramér’s V. Holm controls family-wise error across all 13 tests.')))+
  note(L('ใช้ผล B ตัดสินแต่ละข้อ ถ้าหลักฐานไม่พอ ให้คงผลนั้นไว้ ห้ามเปลี่ยนจุดตัดหรือสุ่มกลุ่มใหม่เพื่อให้ผ่าน','B determines the verdict. Leave inconclusive findings open. Keep the cutoff and customer split fixed.')));
  const verdict=r=>r.holds?`<b>${L('ผ่าน','Supported')}</b>`:L('ยังสรุปไม่ได้','Inconclusive');
- const effect=(k,v)=>k==='P2'?fmt(v.effect,1)+' pp':k==='F2'?fmt(v.rise_points,1)+' pp':fmt(v.effect,3);
+ const effect=(k,v)=>['F4','F5'].includes(k)?fmt(v.effect,2)+' pp':k==='P2'?fmt(v.effect,1)+' pp':k==='F2'?fmt(v.rise_points,1)+' pp':fmt(v.effect,3);
  const interval=x=>`${fmt(x.estimate,1)} (${x.ci95.map(v=>fmt(v,1)).join(', ')})`;
  step('test',L('ทดสอบและเช็กผล','Test and verify'),L('กลุ่ม B ให้ผลเหมือน A ไหม','Does the pattern hold on B?'),
  p(L(`กลุ่ม B มีอัตราคืนต่างกัน ${fmt(T.F1.gap_points,1)} จุดเปอร์เซ็นต์ จุดตัด ${cut} วันผ่านเกณฑ์ที่กำหนดไว้`,`On B, the return gap is ${fmt(T.F1.gap_points,1)} percentage points. The ${cut}-day cutoff meets both criteria.`))+
@@ -340,7 +362,8 @@ function render(){
  h(L('เทียบผล A และ B ทีละข้อ','Compare A and B question by question'))+
  hint(L('แท่งสีเขียวแสดง A แท่งสีน้ำเงินแสดง B ตารางการย้ายช่องทางใช้เฉพาะลูกค้าใน B','Green bars show A. Blue bars show B. The channel matrix tracks just the customers in B.'))+
  evidence('B')+followCharts('B')+
- inline(L('ดูค่าสถิติและขนาดผล','Test statistics and effect sizes'),table(['ID','Test','n','A','B','Holm p','Rule'],ids.map((k,i)=>[k,methods[i],T[k].n,effect(k,E[k]),effect(k,T[k]),pv(T[k].p_holm),rules[i]]))+hint(L('F1 แสดงค่า V ในตาราง ดูผลต่างอัตราคืนด้านบน P1 นับจำนวนออเดอร์ที่สังเกตได้ ระยะเวลาติดตามลูกค้าอาจต่างกัน','F1 shows V here and the rate gap above. P1 counts observed orders. Follow-up time can differ by customer.')))+
+ inline(L('ดูค่าสถิติและขนาดผล','Test statistics and effect sizes'),table(['ID','Test','n','A','B','Holm p','Rule'],ids.map((k,i)=>[k,methods[i],T[k].n,effect(k,E[k]),effect(k,T[k]),['F4','F5'].includes(k)?fmt(T[k].p_holm,4):pv(T[k].p_holm),rules[i]]))+hint(L('F1 แสดงค่า V ในตาราง ดูผลต่างอัตราคืนด้านบน P1 นับจำนวนออเดอร์ที่สังเกตได้ ระยะเวลาติดตามลูกค้าอาจต่างกัน','F1 shows V here and the rate gap above. P1 counts observed orders. Follow-up time can differ by customer.')))+
+ descriptive('B')+
  h(L('ทำไม A กับ B ให้ตัวเลขต่างกัน','Why do the two estimates differ?'))+
  p(L(`Kept share คิดเป็น ${ratio(ta)} ของรายได้ที่ลดลงใน A แต่คิดเป็น ${ratio(R.trees.B)} ใน B กลุ่ม B มีลูกค้าลดลงด้วย ความถี่ในการซื้อก็ลดลงมากกว่า A`,`Kept share accounts for ${ratio(ta)} of the decline on A and ${ratio(R.trees.B)} on B. B also lost active customers and saw a larger fall in order frequency.`))+
  table([L('ผลต่อรายได้ (บาท)','Impact (THB)'),'A','B'],branches(ta).map(([key,v],i)=>[key,sign(v),sign(branches(R.trees.B)[i][1])]))+
@@ -407,7 +430,8 @@ function render(){
  hint(L('สมมติว่าสัดส่วนยอดขายทั้งปีใกล้เคียงกับ ม.ค.–ก.ย. มูลค่ายอดขายที่ย้ายกลุ่มต้องเปลี่ยนตามจำนวนออเดอร์','Assumes the Jan–Sep mix persists all year and sales move in proportion to order counts.'))+
  table([L('ลดช่องว่างได้','Gap closed'),L('รายได้เพิ่มต่อปี','Annual gain')],Object.entries(S.scenarios).map(([k,v])=>[k+'%',money(v)])))):p(L('หลักฐานยังไม่พอสำหรับประเมินรายได้','Evidence is insufficient for sizing.'));
  step('pilot',L('เป้าหมายและแผนทดลอง','SMART and pilot'),L('Final SMART · ทดลองส่งเร็วเฉพาะ Marketplace','Final SMART · Faster delivery on Marketplace only'),
- note(L('ภายใน 31 ธันวาคม 2027 ทีม Marketplace และ Logistics ตั้งเป้าลดสัดส่วนออเดอร์ Marketplace ที่ใช้เวลาส่งตั้งแต่ 8 วันขึ้นไป จาก 91.4% เหลือไม่เกิน 31.2% เพื่อเพิ่มรายได้สุทธิของร้านอย่างน้อย <b>168,000 บาทต่อปี</b> โดยรักษา Gross margin ทั้งร้านไว้ที่ 41.9% ขึ้นไปทุกไตรมาส','By 31 December 2027, Marketplace and Logistics aim to reduce the share of Marketplace orders taking 8 or more days from 91.4% to at most 31.2%. The goal is at least <b>฿168,000 in additional annual net revenue</b> while keeping quarterly company gross margin at or above 41.9%.'))+
+ table(['SMART','Post-EDA Objective'],["S   Specific", "M   Measurable", "A   Achievable", "R   Relevant", "T   Time-bound"].map((k,i)=>[k,L(["ทีม Marketplace และ Logistics ลดการส่งที่ใช้เวลาตั้งแต่ 8 วัน", "ลดสัดส่วนจาก 91.4% เหลือไม่เกิน 31.2% เทียบ ม.ค.–ก.ย. ข้ามปี", "ใช้ระดับปี 2025 เป็นเป้า แล้วทดลองส่งเร็วในพื้นที่เดียวกัน", "เพิ่มรายได้สุทธิอย่างน้อย 168,000 บาทต่อปี รักษา Gross Margin ≥ 41.9% ทุกไตรมาส", "ประเมินผลทั้งปีภายใน 31 ธ.ค. 2027"][i],["Marketplace and Logistics reduce deliveries taking eight or more days.", "From 91.4% to at most 31.2%, comparing Jan–Sep across years.", "Pilot faster shipping within each area using 2025 as a reference.", "Gain at least ฿168,000 annually while keeping quarterly gross margin ≥ 41.9%.", "Review full-year results by 31 December 2027."][i])]))+
+
  h(L('สัดส่วนออเดอร์ Marketplace ที่ใช้เวลาส่งตั้งแต่ 8 วันขึ้นไป','Marketplace orders taking at least 8 days'))+
  bars([['2025',S.mkt_slow_share_2025],['2026',S.mkt_slow_share_2026,true],[L('เป้า 2027','2027 target'),S.mkt_slow_share_2025]],pct,1)+
  hint(L('เทียบเดือน ม.ค.–ก.ย. ของแต่ละปี เป้า 31.2% อิงผลปี 2025','Compare January through September each year. The target uses the 2025 share.'))+
@@ -425,7 +449,7 @@ function render(){
  p(L('สุดท้าย เราจะเทียบรายได้สุทธิต่อออเดอร์ของสองกลุ่ม แล้วคูณส่วนต่างด้วยจำนวนออเดอร์ที่จะใช้บริการส่งเร็วต่อปี เพื่อประเมินว่าจะถึงเป้า 168,000 บาทหรือไม่ แยกรายได้ที่เกิดขึ้นจริงออกจากประมาณการ','Multiply the difference in net revenue per order by expected annual faster deliveries in qualifying areas. Compare with ฿168,000 and report realized gains separately.'))+
  note(L('ถ้า Gross margin ทั้งร้านต่ำกว่า 41.9% ในไตรมาสใด ให้หยุดขยายผลและทบทวนต้นทุน','Pause expansion and review costs if quarterly company gross margin falls below 41.9%.')));
  step('model',L('ส่งต่อ DS514','DS514 handoff'),L('หลังลูกค้าได้รับของ ออเดอร์ไหนเสี่ยงถูกคืน','After delivery, which orders are at risk?'),
- p(L('การทดลองด้านขนส่งเริ่มก่อนส่งสินค้า ส่วนโมเดล DS514 จะประเมินความเสี่ยงหลังลูกค้าได้รับของ ทีมบริการลูกค้าอาจใช้ผลเพื่อเลือกออเดอร์ที่ควรติดตาม','The logistics pilot starts before delivery. DS514 will estimate risk at receipt. The service team could use it to prioritize follow-up.'))+
+ p(L('ระหว่างรอปรับระบบขนส่ง ลูกค้ายังได้รับสินค้าช้าทุกวัน DS514 จึงจัดอันดับความเสี่ยงหลังส่งมอบทุกช่องทาง เสนอให้ทดลองติดต่อกลุ่มเสี่ยงสูงสุด 20% เทียบกับการดูแลปกติ และแยกผลจากการส่งเร็วเพื่อป้องกันการนับรายได้ซ้ำ','During the logistics rollout, DS514 ranks orders across all channels at delivery. Pilot outreach within the top 20% against usual care and separate its impact from faster shipping to avoid double counting.'))+
  note(L(`Target คือ <code>any_return</code> ค่า 1 หมายถึงมีการคืนอย่างน้อยหนึ่งชิ้น มีข้อมูลฝึก ${fmt(R.features.n_rows)} ออเดอร์ และ Candidate features ${R.features.n_features} ตัว`,`Target <code>any_return</code> equals 1 if any unit is returned. There are ${fmt(R.features.n_rows)} development orders and ${R.features.n_features} candidate features.`))+
  p(L(`ใช้เฉพาะข้อมูลที่รู้ตอนรับสินค้า เก็บ ${X.splits.test.orders} ออเดอร์ของ Q4 2026 ไว้ประเมินโมเดลครั้งสุดท้าย ยังไม่ได้ฝึกโมเดลในขั้นนี้`,`Use only information available at receipt. Keep the ${X.splits.test.orders} Q4 2026 orders for final evaluation. Model training comes later.`))+
  inline('Candidate features',table(['Feature','Group','Type'],SPEC.map(f=>[f.name,f.group,f.level])))+

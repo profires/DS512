@@ -62,6 +62,23 @@ def main():
     sh = sh.assign(dbin=sh.delivery_days.clip(upper=12))  # 12+ pooled: days 13 and 14 have under 5 orders per half
     days = list(range(1, 13))
     C = {}
+    # Chart inputs for F4 and F5. Bootstrap verdicts are stored in results.json.
+    def descriptive(h):
+        years = {}
+        for y in (2025, 2026):
+            rows = h[(h.year == y) & (h.order_date.dt.month <= 9)]
+            years[str(y)] = {
+                ch: dict(orders=len(g), returned=int(g.ret.sum()),
+                         return_rate=float(g.ret.mean()),
+                         loss_rate=float(1 - g.order_net_revenue.sum() / g.order_value.sum()),
+                         sales_share=float(g.order_value.sum() / rows.order_value.sum()))
+                for ch, g in rows.groupby("sales_channel")
+            }
+        # Loss rate = 1 - kept share, so each contribution changes sign.
+        w = e.kpi_tree(h, 2025, 2026)["within_mix"]["kept_share"]
+        return {"F4": years, "F5": {k: -100 * w[k] for k in ("within", "mix", "change")}}
+
+    C["descriptive"] = by_half(o, descriptive)
     C["migration"] = by_half(o, migration) | {"AB": migration(o)}
     # Reverse same-day order precedence to identify ambiguous main channels.
     ambiguous = set()

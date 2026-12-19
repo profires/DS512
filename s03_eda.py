@@ -259,11 +259,40 @@ def _rate(df, by, y="ret"):
     return {str(k): round(float(v), 4) for k, v in df.groupby(by)[y].mean().items()}
 
 
+def value_tests(js):
+    """Paired years per customer. All three channels contribute to F5."""
+    channels = ['Marketplace', 'Website', 'Store']
+    totals = js.groupby(['customer_id','year','sales_channel'])[['order_value','order_net_revenue']].sum()
+    cols = pd.MultiIndex.from_product([['order_value','order_net_revenue'],[2025,2026],channels])
+    a = totals.unstack(['year','sales_channel']).reindex(columns=cols).fillna(0).to_numpy(float)
+    # สุ่มลูกค้าทั้งคน เพื่อเก็บทุกออเดอร์ของลูกค้าคนเดิมข้ามปีไว้ด้วยกัน
+    rng = np.random.default_rng(SEED)
+    weights = rng.multinomial(len(a), np.full(len(a), 1/len(a)), size=10000)
+    sums = np.vstack((a.sum(0), weights @ a)).reshape(-1, 2, 2, 3)
+    sales, net = sums[:,0], sums[:,1]
+    if (sales <= 0).any():
+        raise ValueError("A channel has no sales in a resample")
+    w = sales / sales.sum(2, keepdims=True)
+    loss = 1 - net / sales
+    delta = loss[:,1] - loss[:,0]
+    within = (w.mean(1) * delta).sum(1)
+    mix = (loss.mean(1) * (w[:,1]-w[:,0])).sum(1)
+    def result(values):
+        obs, draws = values[0]*100, values[1:]*100
+        # เทียบระยะห่างจากศูนย์กับความคลาดเคลื่อนของ Bootstrap แบบสองด้าน
+        p = (1 + np.count_nonzero(abs(draws-obs) >= abs(obs))) / (1+len(draws))
+        return dict(n=len(a), effect=float(obs), p=float(p), ci95=np.percentile(draws,[2.5,97.5]).tolist(),
+                    draws=len(draws), units="pp", sampling_unit="customer")
+    return {'F4':result(delta[:,0]), 'F5':result(within-mix)}
+
+
 def run_tests(orders_h, lines_h, cutoff, ids):
     o = _ord(orders_h, cutoff)
     sh = o[o.sales_channel != "Store"]
     js = o[(o.order_date.dt.month <= 9) & o.year.isin([2025, 2026])]
+    boot = value_tests(js) if set(ids) & {"F4","F5"} else {}
     T = {
+        "F4": lambda: boot["F4"], "F5": lambda: boot["F5"],
         "P1": lambda: (lambda c: eta2_kw(c, "acq", "n_orders") | {"means": _rate(c, "acq", "n_orders")})(
                        o.groupby("customer_id").agg(n_orders=("order_id", "count"), acq=("acquisition_channel", "first")).reset_index()),
         "P2": lambda: p2_switch(orders_h),
@@ -286,6 +315,8 @@ def run_tests(orders_h, lines_h, cutoff, ids):
 
 
 THRESHOLDS = {
+    "F4": ("Marketplace loss rate rose", lambda r: r["effect"] > 0),
+    "F5": ("Within exceeds mix", lambda r: r["effect"] > 0),
     "P1": ("Acquisition channel relates to observed order counts", lambda r: r["effect"] >= 0.01),
     "P2": ("The same customers shifted between channels", lambda r: r["effect"] >= 10),
     "P3": ("Discount is positively associated with units", lambda r: r["effect"] >= 0.10),
@@ -298,7 +329,7 @@ THRESHOLDS = {
     "F2": ("Marketplace delivery got slower", lambda r: r["rise_points"] >= 20),
     "F3": ("Returns rose even on fast deliveries", lambda r: r["effect"] >= 0.10 and r["rates"]["2026"] > r["rates"]["2025"]),
 }
-FOLLOWUP_TESTS = {"F1": "cutoff", "F2": "chi2", "F3": "chi2"}  # kind per follow-up, as in EDA_FOLLOWUPS.md
+FOLLOWUP_TESTS = {"F1": "cutoff", "F2": "chi2", "F3": "chi2", "F4": "bootstrap", "F5": "bootstrap"}  # kind per follow-up, as in EDA_FOLLOWUPS.md
 
 
 def verdicts(raw):

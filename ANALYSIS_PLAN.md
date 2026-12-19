@@ -1,7 +1,7 @@
 # Scenario 03 • DS512/513 analysis plan
 
 ## 1. Define the question before exploring
-Annual net revenue fell from ฿4.33m to ฿3.83m. By March 2027 identify a controllable opportunity worth at least one third of the decline. Define net sales as active customers × orders per active customer × mean value before returns × share of sales kept. Track gross margin separately.
+Annual net revenue fell from ฿4.33m to ฿3.83m. By March 2027 identify a controllable opportunity worth at least ฿168,000 per year (about a third of the decline). Define net sales as active customers × orders per active customer × mean value before returns × share of sales kept. Track gross margin separately.
 
 Read the schema and grain in DATA_DICTIONARY_DETAILED.md. Write P1–P8 in EDA_QUESTIONS.md from the customer journey and the four KPI branches. Keep these business questions separate from the choice of statistical method.
 
@@ -14,7 +14,7 @@ Run `python s03_eda.py explore`. Start with distributions of individual variable
 Explore relationships and compare rank and mean-based summaries. A depth-one Gini split on shipped orders suggests a delivery threshold. Write the follow-ups in EDA_FOLLOWUPS.md and freeze methods in EDA_DECISION_RULES.md before opening B.
 
 ## 4. Evaluate B
-Run `python s03_eda.py confirm`. Keep all verdicts, including inconclusive results. Label F3 as exploratory because its comparison period was revised after the initial review of B.
+Run `python s03_eda.py confirm`. Keep all verdicts, including inconclusive results. Run all 13 questions in one Holm family. The revised teaching design uses previously examined B data, including changes to F3 and new F4–F5. Treat the rerun as a demonstration. See EDA_DECISION_RULES.md for bootstrap details.
 
 ## 5. Assess stability
 Run `python s03_eda.py robustness`. Compare composition, revenue drivers, customer bootstrap intervals and large-order sensitivity across the fixed samples. Distinguish return frequency, value lost and contribution to net change.

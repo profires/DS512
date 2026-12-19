@@ -1,6 +1,6 @@
 # Follow-ups after profiling A
 
-Freeze the first slow day at 8 based on A. Exclude Store. F2 and F3 compare the same nine months. The F3 comparison period was aligned with the business question after the first review of B, so treat F3 as exploratory.
+Freeze the first slow day at 8 based on A. Exclude Store only for F1–F3. F2 and F3 compare the same nine months. This teaching redesign groups F1–F5 together. B was previously viewed before revising F3 and adding F4–F5. Results demonstrate the procedure and cannot serve as fresh independent validation.
 
 | ID | What half A showed | Question | Test on half B | Holds if | Kind | Chart |
 |---|---|---|---|---|---|---|
@@ -8,3 +8,5 @@ Freeze the first slow day at 8 based on A. Exclude Store. F2 and F3 compare the 
 | F2 | Marketplace orders taking 8+ days, Jan–Sep: 0% (2024), 31% (2025), 93% (2026); Website stays under 4% | Did Marketplace delivery get slower? | χ², year (Jan–Sep 2025 vs 2026) × 8+ days, shipped Marketplace orders | Share rises ≥ 20 points | chi2 | slow_share |
 | F3 | Return rate on shipped orders under 8 days, Jan–Sep: 8.3% in 2025 and 12.1% in 2026 | Did returns rise even on fast deliveries? | χ², year (Jan–Sep 2025 vs 2026) × return, shipped orders under 8 days | V ≥ 0.10, 2026 higher | chi2 | fast_returns |
 
+| F4 | P6 highlights Marketplace. Its share of sales lost to returns rises from 4.9% to 22.2% | Did the Marketplace loss rate increase? | Customer bootstrap of Jan–Sep 2026 minus 2025 loss rate | Change > 0 | bootstrap | loss_yoy |
+| F5 | P2 and P6 suggest both mix and within-channel changes | Does within exceed mix across all channels? | Customer bootstrap of within minus mix in Jan–Sep 2025–2026 | Difference > 0 | bootstrap | within_mix |

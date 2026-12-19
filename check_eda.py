@@ -428,11 +428,26 @@ def final_stages():
     observed = {str(year): round(float(rate), 4) for year, rate in returned.groupby(level=0).mean().items()}
     if r["tests_B"]["F3"]["rates"] != observed or r["tests_B"]["F3"]["n"] != len(returned):
         bad.append("F3 differs from order outcomes reconstructed from lines")
+    # Cross-check order-based effects using item quantities and prices.
+    for half, tests in [('A', r['explore_effects']), ('B', r['tests_B'])]:
+        lines = l[(l.set == half) & l.order_date.dt.month.le(9) & l.order_date.dt.year.isin([2025, 2026])].copy()
+        unit = lines.unit_price * (1 - lines.discount_pct)
+        lines['gross'] = (unit * lines.quantity).round(2)
+        lines['lost'] = (unit * lines.returned_quantity).round(2)
+        by = lines.groupby([lines.order_date.dt.year, 'sales_channel'])[['gross','lost']].sum()
+        loss = (by.lost / by.gross).unstack()
+        sales = by.gross.unstack()
+        share = sales.div(sales.sum(axis=1), axis=0)
+        f4 = loss.Marketplace[2026] - loss.Marketplace[2025]
+        f5 = share.loc[2025] @ loss.loc[2026] - share.loc[2026] @ loss.loc[2025]
+        for key, value in [('F4', f4), ('F5', f5)]:
+            if abs(tests[key]['effect'] - 100 * value) > 0.0001:
+                bad.append(f"{half} {key} differs from item-level calculation")
     if u["results_sha"] != e.sha(e.OUT/"results.json") or c["robustness_sha"] != e.sha(e.OUT/"robustness.json"):
         bad.append("stale stage")
     retest = sorted(u["sensitivity"]["retest"].values(), key=lambda t:t["p"])
     expected = np.minimum(1, np.maximum.accumulate([v["p"]*(len(retest)-i) for i,v in enumerate(retest)]))
-    if len(retest)!=11 or not np.allclose(expected, [v["p_holm"] for v in retest], atol=0):
+    if len(retest)!=13 or not np.allclose(expected, [v["p_holm"] for v in retest], atol=0):
         bad.append("Holm family")
     for k,tree in (u["trees"] | {"AB":c["tree"]}).items():
         v=l[l.set.isin(list(k)) & (l.order_date.dt.month<=9)]

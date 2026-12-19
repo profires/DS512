@@ -16,7 +16,7 @@ X, R = payload['X'], payload['R']
 U, D = read('robustness'), read('combined')
 expected = ['problem','data','hypotheses','quality','split','profile','time','kpi','relations',
             'followups','rules','test','pool','pilot','model']
-# A and B each need visible evidence for all 11 questions.
+# A and B each need visible evidence for all 13 questions.
 assert '<details' not in src and '<summary' not in src
 assert set(re.findall(r"finding\((?:k|'A'|'B'),'([PF]\d+)'",src)) == set(R['tests_B'])
 for sample in ('A','B'):
@@ -27,7 +27,7 @@ assert re.findall(r"step\('([a-z]+)'",src) == expected
 assert page == src.replace('/*DATA*/',json.dumps(payload,ensure_ascii=False)).replace('/*CHARTS*/',json.dumps(charts,ensure_ascii=False))
 assert charts == read('charts')
 assert 'tests_A_order_ids' not in X and 'tests_B_order_ids' not in R
-assert R['tests_B'] == read('results')['tests_B'] and len(R['tests_B']) == 11
+assert R['tests_B'] == read('results')['tests_B'] and len(R['tests_B']) == 13
 assert payload['composition'] == U['composition']
 assert R['trees']['AB'] == D['tree'] and R['intervals']==U['intervals_pp']
 assert R['smart'] == D['smart'] and R['features']==D['features']
@@ -120,4 +120,18 @@ for href in re.findall(r'href="([^"#]+)"',src):
     assert (root / href).is_file(), href
 if shutil.which('node'):
     subprocess.run(['node','--check'],input=script,text=True,check=True)
+for key, data in charts['descriptive'].items():
+    tests = R['explore_effects' if key=='A' else 'tests_B']
+    gap = data['F4']['2026']['Marketplace']['loss_rate'] - data['F4']['2025']['Marketplace']['loss_rate']
+    assert abs(tests['F4']['effect'] - 100 * gap) < 1e-8
+    assert abs(tests['F5']['effect'] - (data['F5']['within'] - data['F5']['mix'])) < 1e-8
+    reference = read('robustness')['trees'][key]['within_mix']['kept_share']
+    for part, value in data['F5'].items():
+        assert abs(value + 100 * reference[part]) < 1e-7
+    rates = []
+    for year in ('2025', '2026'):
+        rows = data['F4'][year].values()
+        assert all(abs(r['returned']/r['orders'] - r['return_rate']) < 1e-9 for r in rows)
+        rates.append(sum(r['sales_share'] * r['loss_rate'] for r in rows))
+    assert abs(100 * (rates[1] - rates[0]) - data['F5']['change']) < 1e-7
 print('PASS report structure, embedded data, charts, feature handoff and links')
